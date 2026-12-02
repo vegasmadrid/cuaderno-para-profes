@@ -128,7 +128,7 @@ function cpp_programador_get_all_data($user_id, $clear_static_cache = false) {
             }
         }
     }
-    $final_data = ['clases' => $clases, 'config' => $config, 'sesiones' => array_values($sesiones), 'debug_evaluables' => $actividades_evaluables];
+    $final_data = ['clases' => $clases, 'config' => $config, 'sesiones' => array_values($sesiones)];
     // Guardar en caché antes de devolver
     update_user_meta($user_id, 'cpp_programador_all_data_cache', $final_data);
     $static_cache[$user_id] = $final_data;

@@ -1,221 +1,423 @@
 // assets/js/cpp-resumen.js
+//
+// Pestaña "Resumen": visión global del rendimiento de las clases.
+// - Filtros por clase y evaluación.
+// - Indicadores clave, tabla por clase, distribución de notas y alumnos en riesgo.
+// - Las notas se muestran en la escala de cada clase (p. ej. sobre 10).
 
 class CppResumenApp {
     constructor() {
         this.container = document.getElementById('cpp-main-tab-resumen');
+        this.charts = [];
+        this.filters = { claseId: 'all', evaluacion: 'actual' };
+        try {
+            const saved = JSON.parse(localStorage.getItem('cpp_resumen_filters') || 'null');
+            if (saved && typeof saved === 'object') {
+                this.filters = Object.assign(this.filters, saved);
+            }
+        } catch (e) { /* almacenamiento no disponible */ }
+
+        this.bindEvents();
     }
+
+    // ------------------------------------------------------------------
+    // Utilidades
+    // ------------------------------------------------------------------
+
+    esc(value) {
+        if (typeof cpp !== 'undefined' && typeof cpp.escapeHtml === 'function') {
+            return cpp.escapeHtml(value);
+        }
+        const p = document.createElement('p');
+        p.appendChild(document.createTextNode(value == null ? '' : String(value)));
+        return p.innerHTML;
+    }
+
+    /** Formatea un número al estilo español (coma decimal, sin ceros sobrantes). */
+    num(value, maxDecimals = 2) {
+        if (value === null || value === undefined || isNaN(value)) return '—';
+        return Number(value).toLocaleString('es-ES', { minimumFractionDigits: 0, maximumFractionDigits: maxDecimals });
+    }
+
+    nota(value, base) {
+        if (value === null || value === undefined) return '—';
+        const n = Number(value);
+        const txt = Number.isInteger(n) ? this.num(n, 0) : n.toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        return `${txt}<span class="cpp-resumen-base">/${this.num(base)}</span>`;
+    }
+
+    saveFilters() {
+        try { localStorage.setItem('cpp_resumen_filters', JSON.stringify(this.filters)); } catch (e) { /* noop */ }
+    }
+
+    destroyCharts() {
+        this.charts.forEach(ch => { try { ch.destroy(); } catch (e) { /* noop */ } });
+        this.charts = [];
+    }
+
+    // ------------------------------------------------------------------
+    // Carga de datos
+    // ------------------------------------------------------------------
 
     render() {
         if (!this.container) {
             console.error('El contenedor para la pestaña de resumen no se ha encontrado.');
             return;
         }
-
-        if (typeof cpp !== 'undefined' && cpp.utils && typeof cpp.utils.showLoader === 'function') {
-            cpp.utils.showLoader();
-        }
-
         this.fetchResumenData();
     }
 
     fetchResumenData() {
         if (typeof cppFrontendData === 'undefined' || !cppFrontendData.ajaxUrl || !cppFrontendData.nonce) {
-            console.error('Los datos de frontend (ajaxUrl, nonce) no están disponibles.');
             this.container.innerHTML = '<p class="cpp-error-message">Error de configuración. No se pueden cargar los datos.</p>';
             return;
+        }
+
+        this.container.setAttribute('aria-busy', 'true');
+        if (!this.container.querySelector('.cpp-resumen-container')) {
+            this.container.innerHTML = '<div class="cpp-resumen-container"><p class="cpp-resumen-loading">Calculando el resumen…</p></div>';
+        } else {
+            this.container.querySelector('.cpp-resumen-container').classList.add('is-loading');
         }
 
         const data = new URLSearchParams();
         data.append('action', 'cpp_get_resumen_data');
         data.append('nonce', cppFrontendData.nonce);
+        data.append('clase_id', this.filters.claseId);
+        data.append('evaluacion', this.filters.evaluacion);
 
-        fetch(cppFrontendData.ajaxUrl, {
-            method: 'POST',
-            body: data
-        })
-        .then(response => response.json())
-        .then(result => {
-            if (result.success) {
-                this.renderContent(result.data);
-            } else {
-                throw new Error(result.data.message || 'Error desconocido al cargar los datos del resumen.');
+        fetch(cppFrontendData.ajaxUrl, { method: 'POST', body: data, credentials: 'same-origin' })
+            .then(response => response.json())
+            .then(result => {
+                if (result.success) {
+                    this.filters.claseId = String(result.data.filtros.claseId);
+                    this.filters.evaluacion = result.data.filtros.evaluacion;
+                    this.saveFilters();
+                    this.renderContent(result.data);
+                } else {
+                    throw new Error((result.data && result.data.message) || 'Error desconocido al cargar el resumen.');
+                }
+            })
+            .catch(error => {
+                console.error('Error al cargar el resumen:', error);
+                this.container.innerHTML = `<div class="cpp-resumen-container"><p class="cpp-error-message">No se pudo cargar el resumen: ${this.esc(error.message)}</p></div>`;
+            })
+            .finally(() => {
+                this.container.removeAttribute('aria-busy');
+            });
+    }
+
+    // ------------------------------------------------------------------
+    // Pintado
+    // ------------------------------------------------------------------
+
+    renderContent(data) {
+        this.destroyCharts();
+        const { filtros, kpis, clases, riesgo, distribucion } = data;
+
+        if (!filtros.clases.length) {
+            this.container.innerHTML = `
+                <div class="cpp-resumen-container">
+                    <div class="cpp-resumen-empty">
+                        <span class="dashicons dashicons-chart-bar" aria-hidden="true"></span>
+                        <h3>Todavía no hay clases</h3>
+                        <p>Crea tu primera clase y empieza a poner notas para ver aquí el resumen.</p>
+                    </div>
+                </div>`;
+            return;
+        }
+
+        const evalLabel = (filtros.evaluaciones.find(e => e.value === filtros.evaluacion) || {}).label || '';
+        const hayNotas = kpis.notasComputadas > 0;
+
+        this.container.innerHTML = `
+            <div class="cpp-resumen-container">
+                ${this.renderFiltros(filtros)}
+                ${this.renderKpis(kpis)}
+                ${hayNotas ? '' : `
+                    <div class="cpp-resumen-empty cpp-resumen-empty-inline">
+                        <span class="dashicons dashicons-info-outline" aria-hidden="true"></span>
+                        <p><strong>Aún no hay notas para «${this.esc(evalLabel)}».</strong> Cuando califiques actividades en el cuaderno, verás aquí las medias, los aprobados y los alumnos que necesitan refuerzo.</p>
+                    </div>`}
+                <section class="cpp-resumen-card">
+                    <div class="cpp-resumen-card-header">
+                        <h3>Rendimiento por clase</h3>
+                        <span class="cpp-resumen-hint">Pulsa una clase para abrir su cuaderno</span>
+                    </div>
+                    ${this.renderTablaClases(clases)}
+                </section>
+                ${hayNotas ? `
+                <div class="cpp-resumen-grid">
+                    <section class="cpp-resumen-card cpp-resumen-card-riesgo">
+                        <div class="cpp-resumen-card-header">
+                            <h3>Alumnos que necesitan refuerzo <span class="cpp-resumen-count">${riesgo.length}</span></h3>
+                        </div>
+                        ${this.renderRiesgo(riesgo)}
+                    </section>
+                    <section class="cpp-resumen-card">
+                        <div class="cpp-resumen-card-header">
+                            <h3>Distribución de notas</h3>
+                        </div>
+                        ${this.renderDistribucionLeyenda(distribucion)}
+                        <div class="cpp-resumen-chart-wrap" style="height:${Math.max(140, clases.length * 44 + 40)}px">
+                            <canvas id="cpp-resumen-chart-distribucion" role="img" aria-label="Distribución de notas por clase"></canvas>
+                        </div>
+                    </section>
+                </div>` : ''}
+                <details class="cpp-resumen-info">
+                    <summary><span class="dashicons dashicons-editor-help" aria-hidden="true"></span> ¿Cómo se calcula este resumen?</summary>
+                    <ul>
+                        <li><strong>Evaluación en curso:</strong> en cada clase, la última evaluación que ya tiene notas.</li>
+                        <li><strong>Nota final:</strong> media de las evaluaciones elegidas para la nota final de la clase. Las evaluaciones que todavía no tienen ninguna nota no cuentan.</li>
+                        <li>Las notas se muestran en la escala de cada clase (por ejemplo, sobre 10). Si comparas clases con escalas distintas, la media global se da sobre 10.</li>
+                        <li>El aprobado es el que tiene configurado cada clase. Los alumnos sin ninguna nota no cuentan como suspensos; aparecen como «sin notas».</li>
+                        <li>Un alumno que está en varias clases cuenta una sola vez en «Alumnos».</li>
+                    </ul>
+                </details>
+            </div>
+        `;
+
+        if (hayNotas) {
+            this.initChart(clases);
+        }
+    }
+
+    renderFiltros(filtros) {
+        const optClases = [`<option value="all" ${filtros.claseId === 'all' ? 'selected' : ''}>Todas mis clases</option>`]
+            .concat(filtros.clases.map(c => `<option value="${c.id}" ${String(filtros.claseId) === String(c.id) ? 'selected' : ''}>${this.esc(c.nombre)}</option>`))
+            .join('');
+        const optEval = filtros.evaluaciones
+            .map(e => `<option value="${this.esc(e.value)}" ${filtros.evaluacion === e.value ? 'selected' : ''}>${this.esc(e.label)}</option>`)
+            .join('');
+        return `
+            <div class="cpp-resumen-filtros" role="group" aria-label="Filtros del resumen">
+                <label class="cpp-resumen-filtro">
+                    <span>Clase</span>
+                    <select id="cpp-resumen-filtro-clase">${optClases}</select>
+                </label>
+                <label class="cpp-resumen-filtro">
+                    <span>Evaluación</span>
+                    <select id="cpp-resumen-filtro-evaluacion">${optEval}</select>
+                </label>
+            </div>`;
+    }
+
+    renderKpis(k) {
+        const tile = (valor, etiqueta, extra = '', mod = '') => `
+            <div class="cpp-resumen-kpi ${mod}">
+                <div class="cpp-resumen-kpi-value">${valor}</div>
+                <div class="cpp-resumen-kpi-label">${etiqueta}</div>
+                ${extra ? `<div class="cpp-resumen-kpi-extra">${extra}</div>` : ''}
+            </div>`;
+        return `
+            <div class="cpp-resumen-kpis">
+                ${tile(this.num(k.alumnos, 0), 'Alumnos', k.alumnosConNotas !== k.alumnos ? `${this.num(k.alumnosConNotas, 0)} con notas` : '')}
+                ${tile(k.media === null ? '—' : this.nota(k.media, k.escala), 'Nota media')}
+                ${tile(k.tasaAprobados === null ? '—' : `${this.num(k.tasaAprobados, 1)}%`, 'Aprobados', k.suspensos > 0 ? `${this.num(k.suspensos, 0)} suspensos` : '', k.tasaAprobados !== null && k.tasaAprobados < 50 ? 'is-warning' : '')}
+                ${tile(this.num(k.sinNotas, 0), 'Sin notas', k.sinNotas > 0 ? 'No cuentan en las medias' : '', k.sinNotas > 0 ? 'is-muted' : '')}
+            </div>`;
+    }
+
+    renderTablaClases(clases) {
+        if (!clases.length) {
+            return '<p class="cpp-resumen-muted">No hay clases para mostrar.</p>';
+        }
+        const filas = clases.map(c => {
+            const tasa = c.tasaAprobados;
+            const barra = tasa === null ? '' : `
+                <div class="cpp-resumen-bar" aria-hidden="true"><span style="width:${Math.max(0, Math.min(100, tasa))}%"></span></div>`;
+            return `
+                <tr class="cpp-resumen-clase-row" data-clase-id="${c.id}" tabindex="0" title="Abrir el cuaderno de ${this.esc(c.nombre)}">
+                    <th scope="row">
+                        <span class="cpp-resumen-clase-dot" style="background:${this.esc(c.color)}" aria-hidden="true"></span>
+                        <span class="cpp-resumen-clase-nombre">${this.esc(c.nombre)}</span>
+                        ${c.evaluacion ? `<span class="cpp-resumen-clase-eval">${this.esc(c.evaluacion)}</span>` : ''}
+                        ${c.aviso ? `<span class="cpp-resumen-clase-eval is-muted">${this.esc(c.aviso)}</span>` : ''}
+                    </th>
+                    <td data-label="Media" class="cpp-resumen-num ${c.media !== null && c.media < c.aprobado ? 'is-suspenso' : ''}"><span>${this.nota(c.media, c.base)}</span></td>
+                    <td data-label="Aprobados" class="cpp-resumen-num">
+                        <span>${tasa === null ? '—' : `${this.num(c.aprobados, 0)} <span class="cpp-resumen-muted">(${this.num(tasa, 0)}%)</span>`}${barra}</span>
+                    </td>
+                    <td data-label="Suspensos" class="cpp-resumen-num ${c.suspensos > 0 ? 'is-suspenso' : ''}"><span>${c.conNotas ? this.num(c.suspensos, 0) : '—'}</span></td>
+                    <td data-label="Sin notas" class="cpp-resumen-num"><span>${this.num(c.sinNotas, 0)} <span class="cpp-resumen-muted">de ${this.num(c.alumnos, 0)}</span></span></td>
+                    <td data-label="Actividades calificadas" class="cpp-resumen-num"><span>${this.num(c.actividadesEvaluadas, 0)}</span></td>
+                </tr>`;
+        }).join('');
+        return `
+            <div class="cpp-table-responsive-wrapper">
+                <table class="cpp-resumen-table cpp-resumen-table-clases">
+                    <thead>
+                        <tr>
+                            <th scope="col">Clase</th>
+                            <th scope="col" class="cpp-resumen-num">Media</th>
+                            <th scope="col" class="cpp-resumen-num">Aprobados</th>
+                            <th scope="col" class="cpp-resumen-num">Suspensos</th>
+                            <th scope="col" class="cpp-resumen-num">Sin notas</th>
+                            <th scope="col" class="cpp-resumen-num">Actividades calificadas</th>
+                        </tr>
+                    </thead>
+                    <tbody>${filas}</tbody>
+                </table>
+            </div>`;
+    }
+
+    renderRiesgo(riesgo) {
+        if (!riesgo.length) {
+            return `<div class="cpp-resumen-ok"><span class="dashicons dashicons-yes-alt" aria-hidden="true"></span> ¡Todos los alumnos con notas están aprobados!</div>`;
+        }
+        // Agrupar por clase manteniendo el orden (más alejados del aprobado primero)
+        const grupos = new Map();
+        riesgo.forEach(r => {
+            if (!grupos.has(r.claseId)) grupos.set(r.claseId, { clase: r.clase, color: r.color, alumnos: [] });
+            grupos.get(r.claseId).alumnos.push(r);
+        });
+        let html = '<div class="cpp-resumen-riesgo">';
+        grupos.forEach(g => {
+            html += `
+                <div class="cpp-resumen-riesgo-grupo">
+                    <h4><span class="cpp-resumen-clase-dot" style="background:${this.esc(g.color)}" aria-hidden="true"></span>${this.esc(g.clase)} <span class="cpp-resumen-muted">(${g.alumnos.length})</span></h4>
+                    <ul>
+                        ${g.alumnos.map(a => `
+                            <li>
+                                <button type="button" class="cpp-resumen-alumno-btn" data-alumno-id="${a.alumnoId}" title="Ver la ficha de ${this.esc(a.nombre)}">
+                                    <span class="cpp-resumen-alumno-nombre">${this.esc(a.apellidos)}, ${this.esc(a.nombre)}</span>
+                                    <span class="cpp-resumen-alumno-nota is-suspenso">${this.nota(a.nota, a.base)}</span>
+                                </button>
+                                ${a.detalle && a.detalle.length ? `
+                                    <div class="cpp-resumen-alumno-detalle">
+                                        ${a.detalle.map(d => `<span class="cpp-resumen-chip ${d.suspenso ? 'is-suspenso' : ''}">${this.esc(d.label)}: ${this.num(d.nota)}</span>`).join('')}
+                                    </div>` : ''}
+                            </li>`).join('')}
+                    </ul>
+                </div>`;
+        });
+        html += '</div>';
+        return html;
+    }
+
+    renderDistribucionLeyenda(d) {
+        const total = Object.values(d).reduce((a, b) => a + b, 0);
+        const items = CppResumenApp.TRAMOS.map(t => {
+            const n = d[t.key] || 0;
+            const pct = total ? Math.round((n / total) * 100) : 0;
+            return `<li><span class="cpp-resumen-swatch" style="background:${t.color}" aria-hidden="true"></span>${t.label}<strong>${n}</strong><span class="cpp-resumen-muted">${pct}%</span></li>`;
+        }).join('');
+        return `<ul class="cpp-resumen-leyenda">${items}</ul>`;
+    }
+
+    initChart(clases) {
+        const canvas = document.getElementById('cpp-resumen-chart-distribucion');
+        if (!canvas || typeof Chart === 'undefined') return;
+
+        const conNotas = clases.filter(c => c.conNotas > 0);
+        const chart = new Chart(canvas, {
+            type: 'bar',
+            data: {
+                labels: conNotas.map(c => c.nombre),
+                datasets: CppResumenApp.TRAMOS.map(t => ({
+                    label: t.label,
+                    data: conNotas.map(c => c.distribucion[t.key] || 0),
+                    backgroundColor: t.color,
+                    borderWidth: 0,
+                    barThickness: 22,
+                })),
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: { stacked: true, beginAtZero: true, ticks: { precision: 0 }, title: { display: true, text: 'Nº de alumnos' } },
+                    y: { stacked: true, grid: { display: false } },
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: (ctx) => `${ctx.dataset.label}: ${ctx.parsed.x} alumno${ctx.parsed.x === 1 ? '' : 's'}`,
+                        },
+                    },
+                },
+            },
+        });
+        this.charts.push(chart);
+    }
+
+    // ------------------------------------------------------------------
+    // Eventos
+    // ------------------------------------------------------------------
+
+    bindEvents() {
+        if (!this.container) return;
+
+        this.container.addEventListener('change', (e) => {
+            if (e.target.id === 'cpp-resumen-filtro-clase') {
+                this.filters.claseId = e.target.value;
+                // Las evaluaciones disponibles cambian con la clase: mantener solo las comunes.
+                if (!['actual', 'final'].includes(this.filters.evaluacion)) {
+                    this.filters.evaluacion = 'actual';
+                }
+                this.fetchResumenData();
+            } else if (e.target.id === 'cpp-resumen-filtro-evaluacion') {
+                this.filters.evaluacion = e.target.value;
+                this.fetchResumenData();
             }
-        })
-        .catch(error => {
-            console.error('Error en la llamada AJAX:', error);
-            this.container.innerHTML = `<p class="cpp-error-message">Error: ${error.message}</p>`;
-        })
-        .finally(() => {
-            if (typeof cpp !== 'undefined' && cpp.utils && typeof cpp.utils.hideLoader === 'function') {
-                cpp.utils.hideLoader();
+        });
+
+        this.container.addEventListener('click', (e) => {
+            const row = e.target.closest('.cpp-resumen-clase-row');
+            if (row) {
+                this.abrirClase(row.dataset.claseId);
+                return;
+            }
+            const alumnoBtn = e.target.closest('.cpp-resumen-alumno-btn');
+            if (alumnoBtn) {
+                this.abrirAlumno(alumnoBtn.dataset.alumnoId);
+            }
+        });
+
+        this.container.addEventListener('keydown', (e) => {
+            const row = e.target.closest && e.target.closest('.cpp-resumen-clase-row');
+            if (row && (e.key === 'Enter' || e.key === ' ')) {
+                e.preventDefault();
+                this.abrirClase(row.dataset.claseId);
             }
         });
     }
 
-    renderContent(data) {
-        if (!data) {
-            this.container.innerHTML = '<p class="cpp-empty-panel">No hay datos de resumen disponibles.</p>';
-            return;
-        }
-
-        const { alumnosSuspensos, rankingClases, estadisticasAdicionales } = data;
-
-        this.container.innerHTML = `
-            <div class="cpp-resumen-container">
-                <h2 class="cpp-resumen-main-title">Resumen Global de Clases</h2>
-
-                <div class="cpp-resumen-grid">
-                    <!-- Estadísticas Generales -->
-                    <div class="cpp-resumen-card">
-                        <h3>Estadísticas Generales</h3>
-                        <div class="cpp-stats-general">
-                            <div class="cpp-stat-item">
-                                <span class="cpp-stat-value">${estadisticasAdicionales.totalAlumnos}</span>
-                                <span class="cpp-stat-label">Alumnos Totales</span>
-                            </div>
-                            <div class="cpp-stat-item">
-                                <span class="cpp-stat-value">${estadisticasAdicionales.promedioGeneral.toFixed(2)}</span>
-                                <span class="cpp-stat-label">Nota Media General</span>
-                            </div>
-                            <div class="cpp-stat-item">
-                                <span class="cpp-stat-value">${estadisticasAdicionales.tasaAprobados.toFixed(2)}%</span>
-                                <span class="cpp-stat-label">Tasa de Aprobados</span>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Ranking de Clases -->
-                    <div class="cpp-resumen-card">
-                        <h3>Ranking de Clases (por Nota Media)</h3>
-                        <ul class="cpp-ranking-list">
-                            ${rankingClases.map((clase, index) => `
-                                <li class="cpp-ranking-item">
-                                    <span class="cpp-ranking-position">${index + 1}</span>
-                                    <span class="cpp-ranking-name">${this.escapeHTML(clase.nombre)}</span>
-                                    <span class="cpp-ranking-score">${clase.notaMedia.toFixed(2)}%</span>
-                                </li>
-                            `).join('')}
-                        </ul>
-                    </div>
-
-                    <!-- Gráfico de Distribución de Notas -->
-                    <div class="cpp-resumen-card">
-                        <h3>Distribución de Notas General</h3>
-                        <canvas id="cpp-resumen-chart-distribucion"></canvas>
-                    </div>
-
-                    <!-- Gráfico de Tasa de Aprobados por Clase -->
-                    <div class="cpp-resumen-card">
-                        <h3>Tasa de Aprobados por Clase</h3>
-                        <canvas id="cpp-resumen-chart-aprobados"></canvas>
-                    </div>
-                </div>
-
-                <!-- Tabla de Alumnos con Necesidad de Refuerzo -->
-                <div class="cpp-resumen-card">
-                    <h3>Alumnos con Necesidad de Refuerzo (Nota < 50%)</h3>
-                    <div class="cpp-table-responsive-wrapper">
-                        <table class="cpp-resumen-table">
-                            <thead>
-                                <tr>
-                                    <th>Nombre</th>
-                                    <th>Apellidos</th>
-                                    <th>Clase</th>
-                                    <th>Nota Final</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                ${alumnosSuspensos.length > 0 ? alumnosSuspensos.map(alumno => `
-                                    <tr>
-                                        <td>${this.escapeHTML(alumno.nombre)}</td>
-                                        <td>${this.escapeHTML(alumno.apellidos)}</td>
-                                        <td>${this.escapeHTML(alumno.clase)}</td>
-                                        <td><span class="cpp-nota-suspenso">${alumno.notaFinal.toFixed(2)}%</span></td>
-                                    </tr>
-                                `).join('') : '<tr><td colspan="4">¡Felicidades! No hay alumnos suspensos.</td></tr>'}
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </div>
-        `;
-
-        // Después de renderizar el HTML, inicializamos los gráficos.
-        this.initCharts(data);
-    }
-
-    initCharts(data) {
-        // --- Gráfico 1: Distribución de Notas General ---
-        const ctxDistribucion = document.getElementById('cpp-resumen-chart-distribucion');
-        if (ctxDistribucion && data.distribucionNotas) {
-            new Chart(ctxDistribucion, {
-                type: 'doughnut',
-                data: {
-                    labels: ['Sobresaliente (90-100)', 'Notable (70-89)', 'Bien (60-69)', 'Suficiente (50-59)', 'Insuficiente (<50)'],
-                    datasets: [{
-                        label: 'Distribución de Notas',
-                        data: data.distribucionNotas,
-                        backgroundColor: ['#4CAF50', '#8BC34A', '#FFC107', '#FF9800', '#F44336'],
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    plugins: {
-                        legend: { position: 'top' },
-                        title: { display: false, text: 'Distribución de Notas General' }
-                    }
-                }
-            });
-        }
-
-        // --- Gráfico 2: Tasa de Aprobados por Clase ---
-        const ctxAprobados = document.getElementById('cpp-resumen-chart-aprobados');
-        if (ctxAprobados && data.rankingClases) {
-            const labels = data.rankingClases.map(c => this.escapeHTML(c.nombre));
-            const tasasAprobados = data.rankingClases.map(c => c.tasaAprobados);
-
-            new Chart(ctxAprobados, {
-                type: 'bar',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        label: 'Tasa de Aprobados (%)',
-                        data: tasasAprobados,
-                        backgroundColor: 'rgba(54, 162, 235, 0.6)',
-                        borderColor: 'rgba(54, 162, 235, 1)',
-                        borderWidth: 1
-                    }]
-                },
-                options: {
-                    indexAxis: 'y', // Eje principal ahora es Y
-                    responsive: true,
-                    scales: {
-                        x: { // Configuramos el eje X
-                            beginAtZero: true,
-                            max: 100
-                        }
-                    },
-                    plugins: {
-                        legend: { display: false },
-                        title: { display: false }
-                    }
-                }
-            });
+    abrirClase(claseId) {
+        if (typeof jQuery === 'undefined') return;
+        const $ = jQuery;
+        $('#cpp-close-fullscreen-tab-btn').trigger('click');
+        const $link = $(`.cpp-sidebar-clases-list .cpp-sidebar-clase-item[data-clase-id="${parseInt(claseId, 10)}"] > a`);
+        if ($link.length) {
+            $link.trigger('click');
         }
     }
 
-    escapeHTML(str) {
-        if (!str) return '';
-        const p = document.createElement('p');
-        p.appendChild(document.createTextNode(str));
-        return p.innerHTML;
+    abrirAlumno(alumnoId) {
+        if (typeof jQuery === 'undefined') return;
+        const $ = jQuery;
+        $('.cpp-main-tab-link[data-tab="alumnos"]').first().trigger('click');
+        setTimeout(() => {
+            if (typeof cpp !== 'undefined' && cpp.alumnos && typeof cpp.alumnos.displayAlumnoFicha === 'function') {
+                cpp.alumnos.displayAlumnoFicha(parseInt(alumnoId, 10));
+            }
+        }, 150);
     }
 }
 
-// La inicialización se hace en cpp-cuaderno.js para asegurar que el objeto cpp esté disponible.
+CppResumenApp.TRAMOS = [
+    { key: 'insuficiente', label: 'Insuficiente', color: '#e53935' },
+    { key: 'suficiente', label: 'Suficiente', color: '#fb8c00' },
+    { key: 'bien', label: 'Bien', color: '#fdd835' },
+    { key: 'notable', label: 'Notable', color: '#7cb342' },
+    { key: 'sobresaliente', label: 'Sobresaliente', color: '#2e7d32' },
+];
+
 document.addEventListener('DOMContentLoaded', () => {
     if (document.getElementById('cpp-main-tab-resumen')) {
-        // Aseguramos que el objeto global esté disponible para ser llamado por el gestor de pestañas.
+        // El gestor de pestañas llama a window.cppResumenApp.render() al abrir la pestaña.
         window.cppResumenApp = new CppResumenApp();
     }
 });
