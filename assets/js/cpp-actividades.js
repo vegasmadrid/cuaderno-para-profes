@@ -97,7 +97,7 @@
             html += `<option value="-3" ${currentValue == -3 ? 'selected' : ''}>Tareas no evaluables (${noEvalCount})</option>`;
 
             criterios.forEach(crit => {
-                html += `<option value="${crit.id}" ${crit.id == currentValue ? 'selected' : ''}>${crit.nombre} (${crit.num_actividades})</option>`;
+                html += `<option value="${crit.id}" ${crit.id == currentValue ? 'selected' : ''}>${cpp.escapeHtml(crit.nombre)} (${crit.num_actividades})</option>`;
             });
             $filterCriterio.html(html);
 
@@ -380,7 +380,7 @@
                             if (response.success) {
                                 let html = '<option value="0">Todas</option>';
                                 response.data.evaluaciones.forEach(ev => {
-                                    html += `<option value="${ev.id}">${ev.nombre_evaluacion}</option>`;
+                                    html += `<option value="${ev.id}">${cpp.escapeHtml(ev.nombre_evaluacion)}</option>`;
                                 });
                                 $evalSelect.html(html).prop('disabled', false);
                             } else {

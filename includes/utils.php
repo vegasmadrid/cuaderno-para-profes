@@ -280,3 +280,75 @@ if (!function_exists('cpp_get_avatar_url')) {
         }
     }
 }
+// =====================================================================
+// --- ALMACENAMIENTO PRIVADO DE ARCHIVOS (fotos de alumnos, importaciones) ---
+// Los archivos se guardan fuera del acceso público directo y se sirven a
+// través del plugin comprobando el usuario.
+// =====================================================================
+
+if (!function_exists('cpp_get_private_dir')) {
+    /**
+     * Devuelve (y crea si no existe) un subdirectorio privado dentro de uploads/cpp-private.
+     * Añade .htaccess (Apache) e index.php para impedir el listado y el acceso directo.
+     */
+    function cpp_get_private_dir($subdir = '') {
+        $upload_dir = wp_upload_dir();
+        $base = trailingslashit($upload_dir['basedir']) . 'cpp-private';
+
+        if (!file_exists($base)) {
+            wp_mkdir_p($base);
+        }
+        if (!file_exists($base . '/.htaccess')) {
+            @file_put_contents($base . '/.htaccess', "# Acceso denegado: archivos privados del Cuaderno de profe\n<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\nDeny from all\n</IfModule>\n");
+        }
+        if (!file_exists($base . '/index.php')) {
+            @file_put_contents($base . '/index.php', "<?php // Silence is golden.\n");
+        }
+
+        $dir = $base;
+        if ($subdir !== '') {
+            $subdir = trim(preg_replace('/[^a-zA-Z0-9_\-\/]/', '', $subdir), '/');
+            $dir = $base . '/' . $subdir;
+            if (!file_exists($dir)) {
+                wp_mkdir_p($dir);
+            }
+            if (!file_exists($dir . '/index.php')) {
+                @file_put_contents($dir . '/index.php', "<?php // Silence is golden.\n");
+            }
+        }
+        return $dir;
+    }
+}
+
+if (!function_exists('cpp_private_foto_url')) {
+    /** URL (servida por el plugin) para una foto privada del usuario actual. */
+    function cpp_private_foto_url($filename) {
+        return add_query_arg(['action' => 'cpp_alumno_foto', 'f' => rawurlencode($filename)], admin_url('admin-ajax.php'));
+    }
+}
+
+if (!function_exists('cpp_private_foto_filename_from_url')) {
+    /** Si la URL apunta a una foto privada del plugin, devuelve el nombre de archivo; si no, null. */
+    function cpp_private_foto_filename_from_url($url) {
+        if (empty($url) || strpos($url, 'action=cpp_alumno_foto') === false) {
+            return null;
+        }
+        $query = wp_parse_url(html_entity_decode($url), PHP_URL_QUERY);
+        if (!$query) { return null; }
+        parse_str($query, $args);
+        $f = isset($args['f']) ? basename(rawurldecode($args['f'])) : '';
+        return preg_match('/^[a-zA-Z0-9_\-]+\.(jpg|jpeg|png|webp|gif)$/', $f) ? $f : null;
+    }
+}
+
+if (!function_exists('cpp_delete_private_foto')) {
+    /** Borra el archivo de una foto privada del usuario si la URL corresponde a una. */
+    function cpp_delete_private_foto($url, $user_id) {
+        $f = cpp_private_foto_filename_from_url($url);
+        if (!$f) { return; }
+        $path = cpp_get_private_dir('fotos/' . intval($user_id)) . '/' . $f;
+        if (file_exists($path)) {
+            wp_delete_file($path);
+        }
+    }
+}

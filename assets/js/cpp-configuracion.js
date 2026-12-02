@@ -432,16 +432,16 @@
             let html = '<ul class="cpp-config-list" style="list-style:none; padding:0; margin:0;">';
             clases.forEach(clase => {
                 const color = clase.color || '#2962FF';
-                const nombre = $('<div>').text(clase.nombre).html();
+                const nombre = clase.nombre;
                 const numAlumnos = clase.num_alumnos || 0;
                 html += `
                     <li data-clase-id="${clase.id}" style="display: flex; align-items: center; padding: 12px; border-bottom: 1px solid #eee; gap: 12px;">
                         <span style="background-color: ${color}; width: 16px; height: 16px; border-radius: 50%; display: inline-block; flex-shrink: 0;"></span>
                         <div style="flex-grow: 1;">
-                            <strong style="font-size: 15px; color: #333;">${nombre}</strong>
+                            <strong style="font-size: 15px; color: #333;">${cpp.escapeHtml(nombre)}</strong>
                             <div style="font-size: 12px; color: #777;">${numAlumnos} alumno${numAlumnos == 1 ? '' : 's'}</div>
                         </div>
-                        <button type="button" class="cpp-btn cpp-btn-primary cpp-btn-desarchivar-clase" data-clase-id="${clase.id}" data-clase-nombre="${nombre}">
+                        <button type="button" class="cpp-btn cpp-btn-primary cpp-btn-desarchivar-clase" data-clase-id="${clase.id}" data-clase-nombre="${cpp.escapeHtml(nombre)}">
                             <span class="dashicons dashicons-undo"></span> Restaurar
                         </button>
                     </li>`;

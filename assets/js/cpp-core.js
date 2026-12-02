@@ -5,6 +5,20 @@ const cpp = {
     currentClaseIdCuaderno: null,
     currentEvaluacionId: null, 
     currentBaseNotaFinal: 100,
+
+    /**
+     * Escapa texto para insertarlo de forma segura en HTML (nombres de alumnos,
+     * clases, actividades…). Usar SIEMPRE que se construya HTML con datos.
+     */
+    escapeHtml: function(value) {
+        if (value === null || value === undefined) return '';
+        return String(value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    },
     // cppFrontendData se adjuntará a este objeto por wp_localize_script
 
     // Lista de colores pastel, si cpp.utils no se carga, como fallback o si se decide mantener aquí

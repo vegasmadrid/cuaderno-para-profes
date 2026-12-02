@@ -75,7 +75,11 @@ function cpp_handle_student_template_download() {
 }
 
 /**
- * Manejador para la subida del archivo Excel de alumnos (sin cambios).
+ * Manejador para la subida del archivo Excel de alumnos.
+ *
+ * SEGURIDAD: el archivo se guarda en una carpeta privada con un nombre aleatorio
+ * y al navegador solo se le devuelve un identificador temporal (token) ligado al
+ * usuario. Nunca se acepta una ruta del servidor enviada por el cliente.
  */
 function cpp_handle_student_excel_upload() {
     check_ajax_referer('cpp_frontend_nonce', 'nonce');
@@ -86,18 +90,39 @@ function cpp_handle_student_excel_upload() {
         wp_send_json_error(['message' => 'No se ha subido ningún archivo.'], 400);
     }
     $file = $_FILES['student_excel_file'];
-    if ($file['error'] !== UPLOAD_ERR_OK) {
-        wp_send_json_error(['message' => 'Error durante la subida: ' . $file['error']], 400);
+    if (!isset($file['error']) || $file['error'] !== UPLOAD_ERR_OK) {
+        wp_send_json_error(['message' => 'Error durante la subida del archivo.'], 400);
     }
-    if (!function_exists('wp_handle_upload')) {
-        require_once(ABSPATH . 'wp-admin/includes/file.php');
+    if ($file['size'] > 5 * MB_IN_BYTES) {
+        wp_send_json_error(['message' => 'El archivo es demasiado grande (máximo 5 MB).'], 400);
     }
-    $movefile = wp_handle_upload($file, ['test_form' => false]);
-    if ($movefile && !isset($movefile['error'])) {
-        wp_send_json_success(['filePath' => $movefile['file']]);
-    } else {
-        wp_send_json_error(['message' => 'Error al procesar el archivo: ' . $movefile['error']], 500);
+
+    $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+    if (!in_array($ext, ['xlsx', 'xls', 'csv', 'ods'], true)) {
+        wp_send_json_error(['message' => 'Formato no válido. Sube un archivo .xlsx, .xls, .ods o .csv.'], 400);
     }
+
+    $user_id = get_current_user_id();
+    $imports_dir = cpp_get_private_dir('imports');
+
+    // Limpieza: borrar importaciones abandonadas de hace más de un día.
+    foreach ((array) glob($imports_dir . '/*.*') as $old_file) {
+        if (substr($old_file, -4) === '.php') { continue; }
+        if ($old_file && filemtime($old_file) < time() - DAY_IN_SECONDS) {
+            wp_delete_file($old_file);
+        }
+    }
+
+    $token = wp_generate_password(32, false, false);
+    $dest = $imports_dir . '/' . $token . '.' . $ext;
+
+    if (!move_uploaded_file($file['tmp_name'], $dest)) {
+        wp_send_json_error(['message' => 'No se pudo guardar el archivo en el servidor.'], 500);
+    }
+
+    set_transient('cpp_import_' . $token, ['user_id' => $user_id, 'path' => $dest], HOUR_IN_SECONDS);
+
+    wp_send_json_success(['importToken' => $token]);
 }
 
 /**
@@ -110,15 +135,20 @@ function cpp_handle_process_students_import() {
     }
 
     $user_id = get_current_user_id();
-    $temp_file_path = isset($_POST['temp_file_path']) ? sanitize_text_field(wp_unslash($_POST['temp_file_path'])) : '';
+    $token = isset($_POST['import_token']) ? preg_replace('/[^a-zA-Z0-9]/', '', wp_unslash($_POST['import_token'])) : '';
+    $info = $token ? get_transient('cpp_import_' . $token) : false;
 
-    if (empty($temp_file_path) || !file_exists($temp_file_path)) {
-        wp_send_json_error(['message' => 'Faltan datos o el archivo no existe.'], 400);
+    // El token debe existir, pertenecer al usuario actual y apuntar a la carpeta privada de importaciones.
+    $imports_dir = realpath(cpp_get_private_dir('imports'));
+    $real_path = ($info && isset($info['path'])) ? realpath($info['path']) : false;
+    if (!$info || intval($info['user_id']) !== $user_id || !$real_path || !$imports_dir || strpos($real_path, $imports_dir . DIRECTORY_SEPARATOR) !== 0) {
+        wp_send_json_error(['message' => 'El archivo ya no está disponible. Vuelve a subirlo.'], 400);
     }
 
-    $import_result = cpp_process_student_excel_import($temp_file_path, $user_id);
+    $import_result = cpp_process_student_excel_import($real_path, $user_id);
 
-    wp_delete_file($temp_file_path);
+    wp_delete_file($real_path);
+    delete_transient('cpp_import_' . $token);
 
     if (isset($import_result['status']) && $import_result['status'] === 'success') {
         wp_send_json_success($import_result);

@@ -252,7 +252,7 @@
             const $ul = $('<ul>', { class: 'cpp-alumnos-list-ul' });
             alumnos.forEach(alumno => {
                 const $li = $('<li>', { class: 'cpp-alumno-list-item', 'data-alumno-id': alumno.id })
-                    .append(`<span class="cpp-alumno-list-nombre">${alumno.nombre} ${alumno.apellidos}</span>`);
+                    .append(`<span class="cpp-alumno-list-nombre">${cpp.escapeHtml(alumno.nombre)} ${cpp.escapeHtml(alumno.apellidos)}</span>`);
                 $ul.append($li);
             });
             $resultsContainer.append($ul);
@@ -352,16 +352,16 @@
             let personalDataHtml = `
                 <div class="cpp-alumno-ficha-header">
                     <div class="cpp-alumno-avatar-container">
-                        <img src="${fotoUrl}" alt="Foto de ${alumno.nombre}" class="cpp-alumno-avatar-large" id="cpp-alumno-foto-editable" data-alumno-id="${alumno.id}" title="Haz clic para cambiar la foto">
+                        <img src="${cpp.escapeHtml(fotoUrl)}" alt="Foto de ${cpp.escapeHtml(alumno.nombre)}" class="cpp-alumno-avatar-large" id="cpp-alumno-foto-editable" data-alumno-id="${alumno.id}" title="Haz clic para cambiar la foto">
                         <button type="button" id="cpp-regenerate-avatar-btn" class="cpp-btn-icon" title="Generar nuevo avatar aleatorio" data-alumno-id="${alumno.id}">
                             <span class="dashicons dashicons-update"></span>
                         </button>
                         <input type="file" id="cpp-alumno-foto-input" data-alumno-id="${alumno.id}" style="display: none;" accept="image/*">
                     </div>
                     <div class="cpp-alumno-name-container">
-                        <h2 id="cpp-alumno-nombre-display" class="cpp-editable-field" data-field="nombre">${alumno.nombre}</h2>
-                        <h2 id="cpp-alumno-apellidos-display" class="cpp-editable-field" data-field="apellidos">${alumno.apellidos}</h2>
-                        <input type="hidden" id="cpp-alumno-foto-url-input" value="${fotoUrl}">
+                        <h2 id="cpp-alumno-nombre-display" class="cpp-editable-field" data-field="nombre">${cpp.escapeHtml(alumno.nombre)}</h2>
+                        <h2 id="cpp-alumno-apellidos-display" class="cpp-editable-field" data-field="apellidos">${cpp.escapeHtml(alumno.apellidos)}</h2>
+                        <input type="hidden" id="cpp-alumno-foto-url-input" value="${cpp.escapeHtml(fotoUrl)}">
                     </div>
                     <button id="cpp-edit-alumno-btn" class="cpp-btn cpp-btn-icon" title="Editar Nombre/Apellidos"><span class="dashicons dashicons-edit"></span></button>
                     <div id="cpp-edit-actions-container" style="display: none;">
@@ -386,7 +386,7 @@
                         <div class="cpp-clase-checkbox-item">
                             <label>
                                 <input type="checkbox" name="clases_ids[]" value="${clase.id}" ${isAssigned ? 'checked' : ''}>
-                                ${clase.nombre}
+                                ${cpp.escapeHtml(clase.nombre)}
                             </label>
                             ${eyeIcon}
                         </div>
@@ -417,7 +417,7 @@
                         `<span class="nota-final-pill">${parseFloat(clase.nota_final_clase.nota).toFixed(2)}%</span>` : '';
 
                     calificacionesHtml += `<div class="cpp-accordion-item">
-                        <button class="cpp-accordion-header">${clase.clase_nombre} ${notaFinalClase}</button>
+                        <button class="cpp-accordion-header">${cpp.escapeHtml(clase.clase_nombre)} ${notaFinalClase}</button>
                         <div class="cpp-accordion-content">`;
 
                     clase.evaluaciones.forEach(evaluacion => {
@@ -427,7 +427,7 @@
                             `${notaFinalEval}`;
 
                         calificacionesHtml += `<div class="cpp-accordion-item">
-                            <button class="cpp-accordion-header sub-header">${evaluacion.evaluacion_nombre} <span class="nota-final-pill">${notaFinal}</span></button>
+                            <button class="cpp-accordion-header sub-header">${cpp.escapeHtml(evaluacion.evaluacion_nombre)} <span class="nota-final-pill">${notaFinal}</span></button>
                             <div class="cpp-accordion-content" data-evaluacion-id="${evaluacion.evaluacion_id}">
                                 <table class="cpp-calificaciones-table">
                                     <tbody>`;
@@ -437,7 +437,7 @@
                                 const calificacion = actividad.calificacion || '-';
                                 const colorCategoria = actividad.categoria_color || 'transparent';
                                 calificacionesHtml += `<tr style="background-color: ${colorCategoria};">
-                                    <td>${actividad.nombre_actividad}</td>
+                                    <td>${cpp.escapeHtml(actividad.nombre_actividad)}</td>
                                     <td class="cpp-calificacion-editable" data-actividad-id="${actividad.id}" data-alumno-id="${alumno.id}">
                                         <span>${calificacion}</span>
                                     </td>
@@ -532,7 +532,7 @@
                                 <li class="cpp-asistencia-fila-item">
                                     <div class="cpp-asistencia-info-principal">
                                         <span class="cpp-asistencia-estado-item cpp-estado-${inc.estado}">${inc.estado}</span>
-                                        <span class="cpp-asistencia-clase-nombre">${inc.clase_nombre}</span>
+                                        <span class="cpp-asistencia-clase-nombre">${cpp.escapeHtml(inc.clase_nombre)}</span>
                                     </div>
                                     ${inc.observaciones ? `<div class="cpp-asistencia-observacion-container"><span class="cpp-asistencia-observacion-item">${$('<div>').text(inc.observaciones).html()}</span></div>` : ''}
                                 </li>`;
@@ -616,7 +616,7 @@
                 const claseNombre = clasesMap[claseId] || 'Clase desconocida';
                 const $chartWidget = $(`
                     <div class="cpp-chart-widget">
-                        <strong>${claseNombre}</strong>
+                        <strong>${cpp.escapeHtml(claseNombre)}</strong>
                         <div class="cpp-chart-container">
                             <canvas id="chart-clase-${claseId}"></canvas>
                         </div>
@@ -736,7 +736,7 @@
                 const $rankingWidget = $(`
                     <div class="cpp-ranking-widget">
                         <div class="cpp-ranking-header">
-                            <strong>${claseNombre}</strong>
+                            <strong>${cpp.escapeHtml(claseNombre)}</strong>
                             <span id="ranking-text-${claseId}">Cargando...</span>
                         </div>
                         <div class="cpp-ranking-bar-container">

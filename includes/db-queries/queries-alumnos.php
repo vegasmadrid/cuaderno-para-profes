@@ -340,7 +340,13 @@ function cpp_eliminar_alumno($alumno_id, $user_id) {
     // 4. Eliminar asistencia
     $wpdb->delete($wpdb->prefix . 'cpp_asistencia', ['alumno_id' => $alumno_id], ['%d']);
 
-    // 5. Eliminar el alumno
+    // 5. Borrar su foto privada (si tiene)
+    $foto = $wpdb->get_var($wpdb->prepare("SELECT foto FROM {$wpdb->prefix}cpp_alumnos WHERE id = %d", $alumno_id));
+    if ($foto && function_exists('cpp_delete_private_foto')) {
+        cpp_delete_private_foto($foto, $user_id);
+    }
+
+    // 6. Eliminar el alumno
     return $wpdb->delete($wpdb->prefix . 'cpp_alumnos', ['id' => $alumno_id], ['%d']);
 }
 

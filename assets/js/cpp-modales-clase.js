@@ -155,17 +155,17 @@
             const newClassHtml = `
                 <li class="cpp-sidebar-clase-item"
                     data-clase-id="${claseData.id}"
-                    data-clase-nombre="${claseData.nombre}"
+                    data-clase-nombre="${cpp.escapeHtml(claseData.nombre)}"
                     data-base-nota-final="${claseData.base_nota_final}">
                     <a href="#">
                         <span class="cpp-sidebar-clase-icon dashicons dashicons-groups" style="color: ${claseData.color};"></span>
-                        <span class="cpp-sidebar-clase-nombre-texto">${claseData.nombre}</span>
+                        <span class="cpp-sidebar-clase-nombre-texto">${cpp.escapeHtml(claseData.nombre)}</span>
                     </a>
                     <div class="cpp-sidebar-item-actions">
-                        <button class="cpp-sidebar-clase-alumnos-btn" data-clase-id="${claseData.id}" data-clase-nombre="${claseData.nombre}" title="Gestionar Alumnos de ${claseData.nombre}">
+                        <button class="cpp-sidebar-clase-alumnos-btn" data-clase-id="${claseData.id}" data-clase-nombre="${cpp.escapeHtml(claseData.nombre)}" title="Gestionar Alumnos de ${cpp.escapeHtml(claseData.nombre)}">
                             <span class="dashicons dashicons-admin-users"></span>
                         </button>
-                        <button class="cpp-sidebar-clase-settings-btn" data-clase-id="${claseData.id}" data-clase-nombre="${claseData.nombre}" title="Configurar Clase: ${claseData.nombre}">
+                        <button class="cpp-sidebar-clase-settings-btn" data-clase-id="${claseData.id}" data-clase-nombre="${cpp.escapeHtml(claseData.nombre)}" title="Configurar Clase: ${cpp.escapeHtml(claseData.nombre)}">
                             <span class="dashicons dashicons-admin-generic"></span>
                         </button>
                     </div>

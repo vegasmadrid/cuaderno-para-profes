@@ -2622,6 +2622,25 @@ body.cpp-no-text-select {
     overflow: hidden;
 }
 
+/*
+ * Pestañas que se abren a pantalla completa (Actividades, Horario, Semana, Resumen…).
+ * El contenedor #cpp-fullscreen-tab-content es el que hace scroll, así que la pestaña
+ * debe crecer con su contenido en vez de recortarlo (antes no se podía bajar).
+ */
+#cpp-fullscreen-tab-content > .cpp-main-tab-content.active {
+    height: auto;
+    min-height: 100%;
+    flex-grow: 0;
+    overflow: visible;
+}
+/* La pestaña Alumnos en escritorio tiene su propio scroll interno (lista + ficha). */
+@media screen and (min-width: 769px) {
+    #cpp-fullscreen-tab-content > #cpp-main-tab-alumnos.active {
+        height: 100%;
+        overflow: hidden;
+    }
+}
+
 /* Ajustes para que el programador y el cuaderno encajen bien */
 #cpp-main-tab-programador, #cpp-main-tab-cuaderno, #cpp-main-tab-alumnos {
     padding: 0;

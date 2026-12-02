@@ -137,7 +137,7 @@
                     <li class="cpp-pending-student-item" data-student-id="${student.id}">
                         <div class="cpp-pending-student-info">
                             <img src="${student.avatar}" class="cpp-pending-student-avatar">
-                            <span class="cpp-pending-student-name">${student.apellidos}, ${student.nombre}</span>
+                            <span class="cpp-pending-student-name">${cpp.escapeHtml(student.apellidos)}, ${cpp.escapeHtml(student.nombre)}</span>
                         </div>
                         <span class="cpp-pending-count-badge">${student.pending_count}</span>
                     </li>
@@ -188,7 +188,7 @@
                 html += `
                     <li class="cpp-pending-activity-row" data-activity-id="${activity.id}">
                         <div class="cpp-pending-activity-info">
-                            <span class="cpp-pending-activity-name">${activity.nombre}</span>
+                            <span class="cpp-pending-activity-name">${cpp.escapeHtml(activity.nombre)}</span>
                             <span class="cpp-pending-activity-meta">${activity.fecha ? activity.fecha : 'Sin fecha'} - Sobre ${activity.nota_maxima}</span>
                         </div>
                         <div class="cpp-pending-activity-input-wrapper">
@@ -1369,7 +1369,7 @@
                             $formGroup.show();
                             $select.append($('<option>', { value: '', text: '-- Selecciona un criterio --' }));
                             $.each(criterios, function(i, crit) {
-                                $select.append($('<option>', { value: crit.criterio_id, text: `${$('<div>').text(crit.nombre).html()} (${crit.porcentaje}%)` }));
+                                $select.append($('<option>', { value: crit.criterio_id, text: `${crit.nombre} (${crit.porcentaje}%)` }));
                             });
                         }
                         if (typeof callback === 'function') callback(true);

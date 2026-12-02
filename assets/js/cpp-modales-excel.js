@@ -155,7 +155,7 @@
                 dataType: 'json',
                 success: function(response) {
                     if (response.success) {
-                        self.tempUploadedFilePath = response.data.filePath;
+                        self.tempUploadedFilePath = response.data.importToken;
                         self.tempUploadedFileName = response.data.fileName || file.name;
                         $('#cpp-upload-status-message').text(`Archivo "${self.tempUploadedFileName}" subido. Elige modo.`).addClass('cpp-success-message').removeClass('cpp-error-message');
 
@@ -204,7 +204,7 @@
                 data: {
                     action: 'cpp_import_students_from_file',
                     nonce: cppFrontendData.nonce,
-                    temp_file_path: self.tempUploadedFilePath,
+                    import_token: self.tempUploadedFilePath,
                     // Ya no se necesitan 'clase_id' ni 'import_mode'. El backend lo gestiona todo.
                 },
                 success: function(response) {
