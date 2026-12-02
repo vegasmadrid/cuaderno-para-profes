@@ -1,0 +1,708 @@
+/* assets/css/cpp-componentes.css
+ * Modales, paleta de símbolos, barra superior, sugerencias, semana y formularios.
+ * Se carga después de frontend.css (el orden importa). */
+
+/* Estilos Generales de Modales */
+@keyframes cppModalFadeScale {
+    from { opacity: 0; transform: scale(0.95) translateY(-10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.cpp-modal {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(2px);
+    z-index: 1050;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease-in-out;
+}
+.cpp-modal[style*="display: flex"],
+.cpp-modal[style*="display: block"] {
+    animation: cppModalFadeScale 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.cpp-modal-content {
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    max-width: 560px;
+    width: 90%;
+    padding: 24px;
+    position: relative;
+    font-size: 14px;
+    max-height: 90vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Estilos para la Paleta de Símbolos (Diseño de Lista Única) */
+#cpp-symbol-list-container {
+    margin-top: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.cpp-symbol-row {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.cpp-global-evaluacion-selector {
+    margin-left: 16px;
+}
+
+#cpp-global-evaluacion-selector {
+    background-color: rgba(255, 255, 255, 0.8);
+    color: black;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+    max-width: 250px;
+}
+
+#cpp-global-evaluacion-selector:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+#cpp-global-evaluacion-selector:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.3);
+}
+
+#cpp-global-evaluacion-selector option {
+    background-color: #2c3e50;
+    color: #ecf0f1;
+}
+
+.cpp-symbol-item {
+    flex: 0 0 40px; /* Ancho fijo para el símbolo */
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4em;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+.cpp-symbol-item:hover {
+    background-color: #e8f0fe;
+    border-color: #1a73e8;
+}
+
+.cpp-legend-input {
+    flex: 1; /* Ocupa el resto del espacio */
+    padding: 8px 12px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+/* --- INICIO: Rediseño Simplificado Pestañas v4 --- */
+
+/* La barra superior principal */
+.cpp-fixed-top-bar {
+    padding: 0;
+    box-shadow: none; /* La sombra se aplica a las secciones */
+}
+
+/* Sección coloreada (izquierda + centro) */
+.cpp-top-bar-left, .cpp-top-bar-center.cpp-tabs-clase-specific {
+    height: 100%;
+    display: flex;
+    align-items: flex-end;
+    background-color: inherit; /* Hereda el color de la clase */
+}
+
+/* Ajuste para que la sección de color ocupe más espacio */
+.cpp-top-bar-left {
+    flex-grow: 0;
+    flex-shrink: 0;
+}
+.cpp-top-bar-center.cpp-tabs-clase-specific {
+    flex-grow: 0; /* Más espacio para las pestañas */
+    justify-content: flex-end;
+    gap: 0; /* Sin espacio entre pestañas */
+}
+
+/* Pestañas de la clase */
+.cpp-tabs-clase-specific .cpp-main-tab-link {
+    height: 85%; /* Ocupar toda la altura */
+    border-radius: 10px 10px 0 0 !important;
+    padding: 0 25px;
+    font-size: 15px; /* Tamaño de letra ajustado */
+    font-weight: 600; /* Letra más destacada */
+    text-transform: uppercase; /* MAYÚSCULAS */
+    color: rgba(255, 255, 255, 0.8);
+    background-color: transparent;
+    border: none;
+    border-right: 1px solid rgba(0,0,0,0.1); /* Separador sutil */
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+    transition: all 0.2s ease-in-out;
+    box-shadow: 0 -5px 10px -3px rgba(0,0,0,0.3);
+}
+
+.cpp-tabs-clase-specific .cpp-main-tab-link:hover {
+    background-color: rgba(0,0,0,0.1);
+    color: #fff;
+}
+
+.cpp-tabs-clase-specific .cpp-main-tab-link.active {
+    background-color: white !important;
+    color: #333 !important;
+    box-shadow: none; /* Sin sombra en la pestaña activa */
+    position: relative;
+    margin-bottom: -1px;
+    border-bottom: 1px solid white;
+    border-right: none;
+}
+
+/* Sección blanca (derecha) */
+.cpp-top-bar-right {
+    background-color: #fff;
+    height: 100%;
+    border-radius: 0; /* Sin bordes redondeados */
+    flex-grow: 1; /* Menos espacio */
+    justify-content: flex-end; /* Alinear contenido a la derecha */
+    box-shadow: none !important; /* Sin sombra */
+    border-left: 1px solid #ddd;
+}
+
+/* --- Estilos para Sugerencias y Comunidad --- */
+.cpp-sugerencia-tab-link {
+    display: flex;
+    align-items: center;
+    padding: 12px 24px;
+    text-decoration: none;
+    color: #3c4043;
+    font-size: 14px;
+    font-weight: 500;
+    border-left: 3px solid transparent;
+}
+.cpp-sugerencia-tab-link:hover {
+    background-color: #f1f3f4;
+}
+.cpp-sugerencia-tab-link.active {
+    background-color: #e8f0fe;
+    color: #1a73e8;
+    border-left-color: #1a73e8;
+}
+.cpp-sugerencia-tab-link .dashicons {
+    margin-right: 12px;
+    font-size: 20px;
+}
+
+.cpp-sugerencia-card {
+    background: #ffffff;
+    border: 1px solid #e0e0e0;
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 15px;
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+}
+.cpp-sugerencia-card:hover {
+    border-color: #1a73e8;
+    box-shadow: 0 4px 12px rgba(26, 115, 232, 0.1);
+}
+
+.cpp-sugerencia-voto-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 54px;
+    padding: 8px 6px;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    background-color: #f8f9fa;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    user-select: none;
+}
+.cpp-sugerencia-voto-box:hover {
+    background-color: #e8f0fe;
+    border-color: #1a73e8;
+    color: #1a73e8;
+}
+.cpp-sugerencia-voto-box.votado {
+    background-color: #1a73e8;
+    border-color: #1a73e8;
+    color: #ffffff;
+}
+.cpp-sugerencia-voto-icon {
+    font-size: 18px;
+    line-height: 1;
+}
+.cpp-sugerencia-voto-count {
+    font-size: 15px;
+    font-weight: 700;
+    margin-top: 4px;
+}
+
+.cpp-sugerencia-content-main {
+    flex-grow: 1;
+}
+.cpp-sugerencia-header-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+}
+.cpp-sugerencia-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #202124;
+    margin: 0;
+}
+.cpp-sugerencia-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+.cpp-badge-estudio { background-color: #e8f0fe; color: #1a73e8; }
+.cpp-badge-planeada { background-color: #fef7e0; color: #b06000; }
+.cpp-badge-desarrollo { background-color: #fce8e6; color: #c5221f; }
+.cpp-badge-implementada { background-color: #e6f4ea; color: #137333; }
+
+.cpp-sugerencia-desc {
+    font-size: 14px;
+    color: #5f6368;
+    line-height: 1.5;
+    margin-bottom: 10px;
+    white-space: pre-wrap;
+}
+.cpp-sugerencia-meta {
+    font-size: 12px;
+    color: #80868b;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+.cpp-btn-comentarios-trigger {
+    background: none;
+    border: none;
+    color: #1a73e8;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0;
+}
+.cpp-btn-comentarios-trigger:hover {
+    text-decoration: underline;
+}
+
+.cpp-comentarios-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 15px;
+    max-height: 300px;
+    overflow-y: auto;
+}
+.cpp-comentario-item {
+    background-color: #f8f9fa;
+    border-radius: 8px;
+    padding: 10px 14px;
+    border: 1px solid #e0e0e0;
+}
+.cpp-comentario-item.admin-comment {
+    background-color: #f0f7ff;
+    border-color: #c2e0ff;
+}
+.cpp-comentario-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #666;
+    margin-bottom: 4px;
+}
+.cpp-comentario-texto {
+    font-size: 13px;
+    color: #333;
+    line-height: 1.4;
+    white-space: pre-wrap;
+}
+
+/* --- FIN: Rediseño Simplificado Pestañas v4 --- */
+
+/* --- Mejora de Espaciado en Modal de Importación --- */
+#cpp-import-step-2-options p {
+    margin-bottom: 15px;
+}
+
+#cpp-import-step-2-options .cpp-form-group {
+    margin-top: 20px;
+    margin-bottom: 25px;
+}
+
+/* --- Mejoras de Estilo en Pestaña Semana --- */
+.cpp-semana-table {
+    width: 100%;
+    table-layout: fixed; /* Importante para que los anchos funcionen bien */
+}
+
+.cpp-semana-header-row {
+    height: 50px; /* Reducir la altura de la cabecera */
+}
+
+.cpp-semana-th-hora, .cpp-semana-td-hora {
+    width: 80px; /* Ancho fijo y más estrecho para la columna de la hora */
+    text-align: center;
+}
+
+.cpp-semana-th-dia {
+    text-align: center;
+    vertical-align: middle; /* Centrado vertical */
+    padding: 4px 8px; /* Reducir padding vertical */
+}
+
+.cpp-semana-table td {
+    vertical-align: top;
+    padding: 8px;
+    position: relative; /* Para el posicionamiento de los puntos */
+    overflow: hidden; /* Para que los puntos no se salgan */
+}
+
+.cpp-semana-table td .cpp-actividad-punto {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin: 2px;
+}
+
+.cpp-semana-holiday-cell {
+    background-color: #f1f3f4 !important;
+    vertical-align: middle !important;
+    text-align: center !important;
+    padding: 0 !important;
+    min-height: 300px; /* Ensure space for vertical text */
+}
+
+.cpp-vertical-text {
+    text-transform: uppercase;
+    font-weight: 400;
+    color: #5f6368;
+    height: 100%;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-around;
+    margin: 0 auto;
+    line-height: 1;
+    text-align: center;
+    padding: 20px 5px;
+    max-height: 100%;
+    overflow: hidden;
+    box-sizing: border-box;
+}
+
+.cpp-vertical-text span {
+    display: block;
+    flex-shrink: 0;
+}
+
+.cpp-horario-header-row th {
+    padding-top: 8px;
+    padding-bottom: 8px;
+}
+
+.cpp-config-section {
+    padding: 10px 0;
+    background-color: #fff;
+    border: none;
+    margin-bottom: 25px;
+}
+
+.cpp-config-divider {
+    border: none;
+    border-top: 1px solid #e0e0e0;
+    margin: 30px 0;
+}
+
+#cpp-ponderaciones-eval-selector {
+    max-width: 400px;
+}
+
+.cpp-config-content-area, .cpp-config-content-area h4, .cpp-config-content-area p, .cpp-config-content-area small, .cpp-config-content-area select, .cpp-config-content-area input {
+    font-size: 15px !important;
+}
+
+.cpp-config-content-area h4 {
+    font-size: 18px !important;
+    font-weight: 500;
+    margin-bottom: 15px;
+}
+
+.cpp-config-content-area p, .cpp-config-content-area small {
+    line-height: 1.6;
+}
+
+.cpp-radio-group label {
+    display: block;
+    margin-bottom: 12px;
+    font-size: 16px !important;
+}
+
+.cpp-radio-group input[type="radio"] {
+    margin-right: 10px;
+    transform: scale(1.2);
+}
+.cpp-modal-close { position: absolute; top: 12px; right: 12px; font-size: 24px; color: #5f6368; cursor: pointer; line-height: 1; padding: 4px; border-radius: 50%; }
+.cpp-modal-close:hover { color: #202124; background-color: rgba(0,0,0,0.05); }
+/* La X de cerrar es ahora un <button> (accesible con teclado): quitar estilos de botón del tema */
+button.cpp-modal-close { background: none; border: 0; font-family: inherit; font-weight: normal; min-width: 32px; min-height: 32px; display: inline-flex; align-items: center; justify-content: center; box-shadow: none; z-index: 2; }
+button.cpp-modal-close:focus-visible { outline: 2px solid #1a73e8; outline-offset: 1px; color: #202124; }
+
+/* Foco visible para usuarios de teclado en todos los botones del cuaderno */
+.cpp-cuaderno-viewport-classroom button:focus-visible,
+.cpp-cuaderno-viewport-classroom a:focus-visible,
+.cpp-fullscreen-settings-page button:focus-visible,
+.cpp-fullscreen-settings-page a:focus-visible,
+.cpp-modal button:focus-visible,
+.cpp-modal a:focus-visible { outline: 2px solid #1a73e8; outline-offset: 2px; }
+.cpp-modal-content h2 { margin-top: 0; margin-bottom: 24px; font-size: 20px; font-weight: 500; color: #202124; flex-shrink: 0; }
+.cpp-form-group { margin-bottom: 20px; }
+.cpp-form-group label { display: block; margin-bottom: 8px; font-weight: 500; font-size: 14px; color: #3c4043; }
+.cpp-form-group input[type="text"], .cpp-form-group input[type="number"], .cpp-form-group input[type="date"], .cpp-form-group input[type="color"], .cpp-form-group textarea, .cpp-form-group select {
+    width: 100%; padding: 10px 12px; font-size: 14px; line-height: 1.5; color: #3c4043;
+    background-color: #fff; background-clip: padding-box; border: 1px solid #dadce0;
+    border-radius: 4px; transition: border-color .15s ease-in-out,box-shadow .15s ease-in-out;
+}
+.cpp-form-group input[type="text"]:focus, .cpp-form-group input[type="number"]:focus, .cpp-form-group input[type="date"]:focus, .cpp-form-group input[type="color"]:focus, .cpp-form-group textarea:focus, .cpp-form-group select:focus {
+    border-color: #1a73e8; outline: 0; box-shadow: 0 0 0 1px #1a73e8 inset;
+}
+.cpp-form-group textarea { min-height: 80px; }
+.cpp-form-group small { font-size: 13px; color: #5f6368; margin-top: 4px; display: block; }
+.cpp-modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; padding-top: 20px; border-top: 1px solid #e0e0e0; }
+
+.cpp-color-swatches-container { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.cpp-color-swatch { width: 28px; height: 28px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: border-color 0.15s ease-in-out, transform 0.1s ease-in-out; box-shadow: 0 1px 2px rgba(0,0,0,0.1); }
+.cpp-color-swatch:hover { transform: scale(1.1); }
+.cpp-color-swatch.selected { border-color: #1a73e8; box-shadow: 0 0 0 2px #fff, 0 0 0 4px #1a73e8; }
+.cpp-form-categoria-container .cpp-color-swatches-container.cpp-category-color-swatches { margin-bottom: 10px; }
+
+.cpp-tab-nav { display: flex; border-bottom: 1px solid #e0e0e0; margin-bottom: 20px; }
+.cpp-tab-link { padding: 10px 15px; cursor: pointer; border: none; background-color: transparent; font-size: 14px; font-weight: 500; color: #5f6368; margin-bottom: -1px; border-bottom: 2px solid transparent; }
+.cpp-tab-link.active { color: #1a73e8; border-bottom-color: #1a73e8; }
+.cpp-tab-link:hover { color: #1a73e8; }
+.cpp-tab-content { display: none; }
+.cpp-tab-content.active { display: block; }
+#cpp-clase-modal-categorias-container .cpp-form-group { margin-top: 20px; }
+
+.cpp-alumno-card { display: flex; align-items: center; justify-content: space-between; padding: 10px; border-bottom: 1px solid #e9ecef; }
+.cpp-alumno-card:last-child { border-bottom: none; }
+/* La clase .cpp-alumno-avatar ya existe y se usa en la config de clase. La ajustamos aquí */
+#cpp-config-tab-alumnos .cpp-alumno-avatar {
+    width: 36px;
+    height: 36px;
+}
+
+.cpp-avatar-inicial { font-size: 16px; font-weight: 500; color: #495057; }
+.cpp-alumno-info {
+    flex-grow: 1;
+    display: flex; /* Añadido para alinear avatar y nombre */
+    align-items: center; /* Añadido */
+    gap: 12px; /* Añadido para espaciar */
+}
+.cpp-alumno-info h4 { margin:0; font-size: 15px; font-weight: normal; }
+.cpp-alumno-actions { display: flex; gap: 5px; }
+.cpp-form-alumno-container { padding-top: 15px; border-top: 1px solid #e9ecef; margin-top: 15px; }
+#cpp-foto-actual-preview img { margin-top: 5px; border:1px solid #ddd; padding:2px; }
+.cpp-categorias-list { margin-bottom: 20px; }
+.cpp-categorias-list h4, .cpp-form-categoria-container h4 { font-size: 16px; margin-bottom: 10px; font-weight: 500; }
+.cpp-categorias-list ul { list-style: none; padding: 0; margin: 0; }
+.cpp-criterios-list ul {
+    list-style: none;
+    padding: 0;
+    margin: 20px 0;
+}
+.cpp-criterios-list li {
+    padding: 6px 12px;
+    border: 1px solid #f0f0f0;
+    border-radius: 6px;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    font-size: 14px;
+    font-weight: normal;
+    background: #fff;
+    transition: background-color 0.2s;
+}
+.cpp-criterios-list li:hover {
+    background-color: #f9f9f9;
+}
+.cpp-criterios-list li:last-child { margin-bottom: 0; }
+
+.cpp-criterio-swap-select {
+    flex-grow: 1;
+    border: none !important;
+    background: transparent !important;
+    padding: 4px 8px !important;
+    font-size: 14px !important;
+    color: #333 !important;
+    cursor: pointer;
+    box-shadow: none !important;
+    width: auto !important;
+}
+.cpp-criterio-swap-select:focus {
+    background-color: #f1f3f4 !important;
+}
+
+.cpp-separator {
+    margin: 0 10px;
+    color: #999;
+}
+
+.cpp-peso-input-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-right: 15px;
+}
+
+.cpp-criterio-peso-input {
+    width: 65px !important;
+    text-align: right;
+    padding: 4px 8px !important;
+    height: 32px !important;
+    border: 1px solid #ddd !important;
+    border-radius: 4px !important;
+}
+
+.cpp-percent-symbol {
+    color: #666;
+    font-size: 13px;
+}
+
+.cpp-btn-icon-minimal {
+    background: transparent;
+    border: none;
+    color: #999;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+.cpp-btn-icon-minimal:hover {
+    color: #d93025;
+    background-color: #fce8e6;
+}
+
+.cpp-criterios-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid #eee;
+}
+.cpp-criterios-footer p { margin-bottom: 0; }
+.cpp-categorias-list li strong { margin-left: 8px; font-weight: 500; }
+
+#cpp-gestion-categorias-wrapper .cpp-form-group {
+    margin-bottom: 24px;
+}
+
+#cpp-gestion-categorias-wrapper .cpp-form-group label {
+    font-size: 15px;
+    margin-bottom: 10px;
+}
+
+.cpp-categoria-actions { display: flex; align-items: center; gap: 5px; margin-left: auto; }
+.cpp-btn-editar-categoria .dashicons, .cpp-btn-eliminar-categoria .dashicons { font-size: 18px !important; }
+
+.cpp-category-color-indicator {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 1px solid #ccc;
+    border-radius: 3px;
+    margin-right: 8px;
+    vertical-align: middle;
+    flex-shrink: 0;
+}
+
+.cpp-categoria-form-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 15px;
+}
+
+#cpp-total-porcentaje-display { font-weight: 500; }
+.cpp-error-message { color: #d93025; font-size: 13px; margin-top: 5px; }
+.cpp-info-message { color: #17a2b8; font-size: 13px; margin-top: 5px; }
+.cpp-mensaje { padding: 15px; background-color: #f8f9fa; border: 1px solid #dee2e6; border-radius: 4px; text-align: center; margin: 20px 0; color: #3c4043; }
+
+.cpp-btn { padding: 0 16px; height: 36px; border: 1px solid transparent; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: 500; display: inline-flex !important; align-items: center; justify-content: center; gap: 8px; text-decoration: none; text-transform: none; transition: background-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out, border-color 0.15s ease-in-out; outline: none; box-sizing: border-box; line-height: normal; }
+.cpp-btn .dashicons { font-size: 18px; line-height: 1; height: auto; width: auto; }
+.cpp-btn-primary, #cpp-form-clase .cpp-btn-primary, #cpp-form-nuevo-alumno .cpp-btn-primary, .cpp-alumnos-header .cpp-btn-primary, #cpp-submit-categoria-btn, #cpp-submit-actividad-btn-cuaderno-form, .cpp-sidebar-add-clase-btn { background-color: #1a73e8 !important; color: white !important; border-color: #1a73e8 !important; }
+.cpp-btn-primary:hover, .cpp-btn-primary:focus, #cpp-form-clase .cpp-btn-primary:hover, #cpp-form-clase .cpp-btn-primary:focus, #cpp-form-nuevo-alumno .cpp-btn-primary:hover, #cpp-form-nuevo-alumno .cpp-btn-primary:focus, .cpp-alumnos-header .cpp-btn-primary:hover, .cpp-alumnos-header .cpp-btn-primary:focus, #cpp-submit-categoria-btn:hover, #cpp-submit-categoria-btn:focus, #cpp-submit-actividad-btn-cuaderno-form:hover, #cpp-submit-actividad-btn-cuaderno-form:focus, .cpp-sidebar-add-clase-btn:hover, .cpp-sidebar-add-clase-btn:focus { background-color: #1765c2 !important; border-color: #1765c2 !important; box-shadow: 0 1px 1px 0 rgba(66,133,244,0.45), 0 1px 3px 1px rgba(66,133,244,0.3) !important; color: white !important; }
+.cpp-btn-danger { background-color: #d93025 !important; color: white !important; border-color: #d93025 !important; }
+.cpp-btn-danger:hover, .cpp-btn-danger:focus { background-color: #c5221f !important; border-color: #b01c1a !important; box-shadow: 0 1px 1px 0 rgba(217,48,37,0.45), 0 1px 3px 1px rgba(217,48,37,0.3) !important; color: white !important; }
+.cpp-btn-secondary { background-color: #6c757d; color: white; border-color: #6c757d; }
+.cpp-btn-secondary:hover { background-color: #5a6268; border-color: #545b62; }
+.cpp-btn-secondary:focus {
+    outline: none;
+}
+.cpp-alumno-actions .cpp-btn, .cpp-categoria-actions .cpp-btn { background-color: transparent; padding: 0; height: 32px; width: 32px; border-color: transparent; border-radius: 50%; color: #5f6368; }
+.cpp-alumno-actions .cpp-btn .dashicons, .cpp-categoria-actions .cpp-btn .dashicons { font-size: 20px; color: inherit !important; }
+.cpp-btn-eliminar-categoria.cpp-btn-icon .dashicons { font-size: 20px !important; }
+.cpp-alumno-actions .cpp-btn:hover, .cpp-categoria-actions .cpp-btn:hover { background-color: rgba(0, 0, 0, 0.08); color: #3c4043;}
+
+/* Estilos para Reordenación de Clases */
+.cpp-sidebar-clases-list li.cpp-sidebar-clase-item { /* cursor: move; se aplica por JS UI sortable */ }
+.cpp-sortable-placeholder { border: 1px dashed #cccccc; background-color: #f0f2f5; height: 42px; margin: 2px 8px 2px 0; border-radius: 0 25px 25px 0; box-sizing: border-box; }
+.cpp-sidebar-clases-list li.cpp-sidebar-clase-item.ui-sortable-helper { opacity: 0.8; box-shadow: 0 4px 10px rgba(0,0,0,0.2); background-color: #e8f0fe; border-radius: 0 25px 25px 0; cursor: grabbing !important; }
+
+/* Estilos Modal de Asistencia */
+#cpp-modal-asistencia .cpp-modal-content { max-width: 700px; }
+.cpp-modal-asistencia-controles { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 15px; }
+.cpp-modal-asistencia-controles .cpp-form-group { margin-bottom: 0; flex-grow: 1; }
+#cpp-asistencia-fecha { padding: 8px 10px; font-size: 14px; }
+#cpp-marcar-todos-presentes-btn { white-space: nowrap; padding: 0 12px; height: 38px; }
+.cpp-asistencia-lista-alumnos { max-height: calc(100vh - 380px); min-height: 150px; overflow-y: auto; border: 1px solid #e0e0e0; border-radius: 4px; margin-bottom: 20px; padding: 5px; }
+.cpp-asistencia-alumno-fila { display: flex; align-items: center; padding: 10px; border-bottom: 1px solid #f1f3f4; gap: 10px; }
+.cpp-asistencia-alumno-fila:last-child { border-bottom: none; }
+.cpp-asistencia-alumno-nombre { flex: 1 1 200px; font-size: 14px; color: #3c4043; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: normal; }
+.cpp-asistencia-alumno-estados { display: flex; gap: 5px; flex-shrink: 0; }
+.cpp-btn-asistencia-estado { padding: 6px 10px; font-size: 13px; min-width: 34px; text-align: center; border: 1px solid #adb5bd; background-color: #fff; color: #495057; border-radius: 4px; cursor: pointer; transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease; line-height: 1.2; font-weight: normal; }
+.cpp-btn-asistencia-estado:hover { border-color: #6c757d; background-color: #f8f9fa; }
+.cpp-btn-asistencia-estado.cpp-estado-activo { color: white; font-weight: 500; box-shadow: inset 0 1px 2px rgba(0,0,0,0.075); }
+.cpp-btn-asistencia-estado[data-estado="presente"].cpp-estado-activo { background-color: #28a745; border-color: #28a745; }
+.cpp-btn-asistencia-estado[data-estado="ausente"].cpp-estado-activo { background-color: #dc3545; border-color: #dc3545; }
+.cpp-btn-asistencia-estado[data-estado="retraso"].cpp-estado-activo { background-color: #ffc107; border-color: #ffc107; color: #212529; }
+.cpp-btn-asistencia-estado[data-estado="justificado"].cpp-estado-activo { background-color: #17a2b8; border-color: #17a2b8; }
+.cpp-asistencia-observaciones { flex-basis: 180px; flex-shrink: 0; padding: 7px 10px; font-size: 13px; border: 1px solid #ced4da; border-radius: 4px; font-weight: normal; }
+.cpp-asistencia-observaciones:focus { border-color: #80bdff; outline: 0; box-shadow: 0 0 0 0.2rem rgba(0,123,255,.25); }
+

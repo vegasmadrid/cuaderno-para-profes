@@ -1,1 +1,8 @@
 wp-env.log
+
+# Paquetes generados para subir a WordPress (no se versionan)
+*.zip
+
+# Dependencias de las pruebas
+tests/vendor/
+node_modules/

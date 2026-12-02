@@ -3,14 +3,14 @@
 /*
 Plugin Name: Cuaderno de profe
 Description: Gestión de clases y alumnos completamente desde el frontend.
-Version: 3.1.9
+Version: 3.2.0
 Author: Javier Vegas Serrano
 */
 
 defined('ABSPATH') or die('Acceso no permitido');
 
 // --- VERSIÓN ACTUALIZADA PARA LA NUEVA MIGRACIÓN ---
-define('CPP_VERSION', '3.1.9');
+define('CPP_VERSION', '3.2.0');
 
 // Constantes
 define('CPP_PLUGIN_DIR', plugin_dir_path(__FILE__));
@@ -46,9 +46,15 @@ function cpp_cargar_assets() {
 
     // Estilos
     wp_enqueue_style('dashicons');
+    // Los estilos generales están divididos por temas; se cargan encadenados para respetar el orden.
     wp_enqueue_style('cpp-frontend-css', CPP_PLUGIN_URL . 'assets/css/frontend.css', [], $plugin_version);
-    wp_enqueue_style('cpp-programador-css', CPP_PLUGIN_URL . 'assets/css/cpp-programador.css', [], $plugin_version);
-    wp_enqueue_style('cpp-alumnos-css', CPP_PLUGIN_URL . 'assets/css/cpp-alumnos.css', [], $plugin_version);
+    $prev_css = 'cpp-frontend-css';
+    foreach (['componentes', 'ficha-evaluaciones', 'ajustes', 'pantallas'] as $parte_css) {
+        wp_enqueue_style('cpp-' . $parte_css . '-css', CPP_PLUGIN_URL . 'assets/css/cpp-' . $parte_css . '.css', [$prev_css], $plugin_version);
+        $prev_css = 'cpp-' . $parte_css . '-css';
+    }
+    wp_enqueue_style('cpp-programador-css', CPP_PLUGIN_URL . 'assets/css/cpp-programador.css', [$prev_css], $plugin_version);
+    wp_enqueue_style('cpp-alumnos-css', CPP_PLUGIN_URL . 'assets/css/cpp-alumnos.css', ['cpp-programador-css'], $plugin_version);
     wp_register_style('cpp-resumen-css', CPP_PLUGIN_URL . 'assets/css/cpp-resumen.css', [], $plugin_version);
 
     // Scripts de librerías
@@ -63,9 +69,20 @@ function cpp_cargar_assets() {
     wp_enqueue_script('cpp-modales-clase-js', CPP_PLUGIN_URL . 'assets/js/cpp-modales-clase.js', ['cpp-core-js'], $plugin_version, true);
     wp_enqueue_script('cpp-sidebar-js', CPP_PLUGIN_URL . 'assets/js/cpp-sidebar.js', ['cpp-core-js', 'cpp-modales-clase-js'], $plugin_version, true);
 
-    wp_enqueue_script('cpp-programador-js', CPP_PLUGIN_URL . 'assets/js/cpp-programador.js', ['cpp-core-js', 'jquery-ui-droppable', 'jquery-ui-draggable'], $plugin_version, true);
-    // Renamed file to FORCE cache busting across all environments
-    wp_enqueue_script('cpp-cuaderno-app', CPP_PLUGIN_URL . 'assets/js/cpp-cuaderno-v252.js', ['cpp-core-js', 'cpp-programador-js'], $plugin_version, true);
+    // El programador está dividido en varios archivos por temas. 'cpp-programador-js'
+    // agrupa todas sus partes para que el resto de scripts dependa de un solo nombre.
+    wp_register_script('cpp-programador-core-js', CPP_PLUGIN_URL . 'assets/js/cpp-programador.js', ['cpp-core-js', 'jquery-ui-droppable', 'jquery-ui-draggable'], $plugin_version, true);
+    $programador_partes = ['config', 'datos', 'render', 'semana', 'modales'];
+    $programador_handles = ['cpp-programador-core-js'];
+    foreach ($programador_partes as $parte) {
+        wp_register_script('cpp-programador-' . $parte . '-js', CPP_PLUGIN_URL . 'assets/js/cpp-programador-' . $parte . '.js', ['cpp-programador-core-js'], $plugin_version, true);
+        $programador_handles[] = 'cpp-programador-' . $parte . '-js';
+    }
+    wp_register_script('cpp-programador-js', false, $programador_handles, $plugin_version, true);
+    wp_enqueue_script('cpp-programador-js');
+
+    // La versión del plugin en la URL ya fuerza a los navegadores a descargar la última copia.
+    wp_enqueue_script('cpp-cuaderno-app', CPP_PLUGIN_URL . 'assets/js/cpp-cuaderno.js', ['cpp-core-js', 'cpp-programador-js'], $plugin_version, true);
 
     wp_enqueue_script('cpp-modales-general-js', CPP_PLUGIN_URL . 'assets/js/cpp-modales-general.js', ['cpp-core-js'], $plugin_version, true);
     wp_enqueue_script('cpp-configuracion-js', CPP_PLUGIN_URL . 'assets/js/cpp-configuracion.js', ['cpp-core-js'], $plugin_version, true);
@@ -411,6 +428,12 @@ function cpp_migrate_alumnos_to_many_to_many_v2_3_0_final() {
 
 function cpp_run_migrations() {
     $current_version = get_option('cpp_version', '1.0');
+
+    // La base de datos ya está al día: no hacer nada (antes se escribía la opción
+    // en la base de datos en cada carga de página).
+    if (version_compare($current_version, CPP_VERSION, '>=')) {
+        return;
+    }
 
     if (version_compare($current_version, '1.6', '<')) {
         cpp_migrate_add_passing_grade_v1_6();
