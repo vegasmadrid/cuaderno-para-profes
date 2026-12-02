@@ -3393,7 +3393,7 @@
 
         modal.innerHTML = `
             <div class="cpp-modal-content">
-                <span class="cpp-modal-close">&times;</span>
+                <button type="button" class="cpp-modal-close" aria-label="Cerrar">&times;</button>
                 <h2>Asignar Símbolo</h2>
                 <p>Haz clic en un símbolo a la izquierda para asignarlo/desasignarlo. Edita las leyendas y pulsa Guardar.</p>
                 <div class="cpp-symbol-list-container">${paletteRowsHTML}</div>
@@ -3510,7 +3510,7 @@
 
         modal.innerHTML = `
             <div class="cpp-modal-content" style="max-width: 620px; width: 92%; max-height: 90vh; overflow-y: auto;">
-                <span class="cpp-modal-close" id="cpp-close-import-prog-modal">&times;</span>
+                <button type="button" class="cpp-modal-close" id="cpp-close-import-prog-modal" aria-label="Cerrar">&times;</button>
                 <h2 style="margin-top: 0; color: #2c3e50; font-size: 18px; display: flex; align-items: center; gap: 8px;">
                     <span class="dashicons dashicons-download"></span> Importar Programación de otra clase
                 </h2>

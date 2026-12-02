@@ -686,7 +686,7 @@ function cpp_add_modals_to_footer() {
     <!-- Modal para Gestionar Evaluaciones en la Nota Final -->
     <div id="cpp-modal-manage-final-grade-evals" class="cpp-modal">
         <div class="cpp-modal-content">
-            <span class="cpp-modal-close">&times;</span>
+            <button type="button" class="cpp-modal-close" aria-label="Cerrar">&times;</button>
             <h2 id="cpp-modal-manage-final-grade-evals-title">Configurar Evaluaciones para la Media</h2>
             <div id="cpp-manage-final-grade-evals-container" class="cpp-modal-body">
                 <!-- El contenido se cargará aquí vía AJAX -->
@@ -701,7 +701,7 @@ function cpp_add_modals_to_footer() {
     <!-- Modal para Desasignar Criterio con Reasignación de Tareas (Local Evaluación) -->
     <div id="cpp-modal-delete-criterion-eval" class="cpp-modal">
         <div class="cpp-modal-content" style="max-width: 450px;">
-            <span class="cpp-modal-close">&times;</span>
+            <button type="button" class="cpp-modal-close" aria-label="Cerrar">&times;</button>
             <h2>Quitar Criterio de la Evaluación</h2>
             <div class="cpp-modal-body">
                 <p>¿Qué quieres hacer con las actividades de esta evaluación que tienen el criterio <strong class="cpp-delete-crit-name"></strong>?</p>
@@ -740,7 +740,7 @@ function cpp_add_modals_to_footer() {
     <!-- Modal para Eliminar Criterio GLOBAL (Configuración) -->
     <div id="cpp-modal-delete-global-criterion" class="cpp-modal">
         <div class="cpp-modal-content" style="max-width: 450px;">
-            <span class="cpp-modal-close">&times;</span>
+            <button type="button" class="cpp-modal-close" aria-label="Cerrar">&times;</button>
             <h2>Eliminar Criterio GLOBAL</h2>
             <div class="cpp-modal-body">
                 <p>Estás a punto de borrar el criterio <strong class="cpp-delete-crit-name"></strong> para TODAS tus clases y evaluaciones.</p>
@@ -780,7 +780,7 @@ function cpp_add_modals_to_footer() {
     <!-- Modal Acerca de -->
     <div id="cpp-modal-about" class="cpp-modal">
         <div class="cpp-modal-content" style="max-width: 400px; text-align: center; position: relative;">
-            <span class="cpp-modal-close" id="cpp-modal-about-close">&times;</span>
+            <button type="button" class="cpp-modal-close" id="cpp-modal-about-close" aria-label="Cerrar">&times;</button>
             <div style="margin-top: 20px; margin-bottom: 20px;">
                 <span class="dashicons dashicons-welcome-learn-more" style="font-size: 60px; width: 60px; height: 60px; color: #2962FF;"></span>
             </div>

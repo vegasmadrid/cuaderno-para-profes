@@ -34,7 +34,7 @@ function cpp_shortcode_render_programador() {
 
         <div id="cpp-sesion-modal" class="cpp-modal" style="display:none;">
             <div class="cpp-modal-content">
-                <span class="cpp-modal-close">&times;</span>
+                <button type="button" class="cpp-modal-close" aria-label="Cerrar">&times;</button>
                 <h2 id="cpp-sesion-modal-title">Nueva Sesión</h2>
                 <form id="cpp-sesion-form">
                     <input type="hidden" id="cpp-sesion-id" name="sesion_id">

@@ -47,21 +47,21 @@ function cpp_shortcode_cuaderno_notas_classroom() {
         <div id="cpp-fullscreen-tab-container" class="cpp-fullscreen-settings-page" style="display: none;">
             <div class="cpp-fullscreen-settings-header">
                 <button id="cpp-close-fullscreen-tab-btn" class="cpp-btn-icon cpp-close-fullscreen-btn" title="Volver al cuaderno">
-                    <span class="dashicons dashicons-arrow-left-alt"></span>
+                    <span class="dashicons dashicons-arrow-left-alt" aria-hidden="true"></span><span class="cpp-close-fullscreen-label">Volver</span>
                 </button>
                 <h2 id="cpp-fullscreen-tab-title"></h2>
                 <div id="cpp-semana-header-nav" style="display: none; align-items: center; gap: 12px; position: absolute; left: 50%; transform: translateX(-50%);">
                     <button class="cpp-btn cpp-semana-today-btn" title="Ir al día de hoy">
                         <span class="dashicons dashicons-calendar-alt"></span> Hoy
                     </button>
-                    <div style="display: flex; align-items: center; gap: 8px;">
+                    <div class="cpp-u-row">
                         <button class="cpp-btn-icon cpp-semana-prev-btn" title="Semana Anterior">
                             <span class="dashicons dashicons-arrow-left-alt2"></span>
                         </button>
-                        <div class="cpp-semana-date-trigger-wrapper" style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer;" title="Haga clic para elegir fecha">
-                            <h2 id="cpp-semana-header-date" style="margin: 0; font-size: 20px; font-weight: 500; color: #3c4043;"></h2>
-                            <span class="dashicons dashicons-calendar-alt cpp-semana-datepicker-icon" style="color: #1a73e8; font-size: 18px; width: 18px; height: 18px; opacity: 0.8;"></span>
-                            <input type="date" id="cpp-semana-datepicker" style="position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none;">
+                        <div class="cpp-semana-date-trigger-wrapper cpp-u-inline-check" title="Haga clic para elegir fecha">
+                            <h2 id="cpp-semana-header-date" class="cpp-u-page-title"></h2>
+                            <span class="dashicons dashicons-calendar-alt cpp-semana-datepicker-icon cpp-u-info-icon"></span>
+                            <input type="date" id="cpp-semana-datepicker" class="cpp-u-visually-hidden-input">
                         </div>
                         <button class="cpp-btn-icon cpp-semana-next-btn" title="Siguiente Semana">
                             <span class="dashicons dashicons-arrow-right-alt2"></span>
@@ -142,7 +142,7 @@ function cpp_shortcode_cuaderno_notas_classroom() {
         <div id="cpp-sugerencias-page-container" class="cpp-fullscreen-settings-page" style="display: none;">
             <div class="cpp-fullscreen-settings-header">
                 <button type="button" id="cpp-close-sugerencias-btn" class="cpp-btn-icon cpp-close-fullscreen-btn" title="Volver al cuaderno">
-                    <span class="dashicons dashicons-arrow-left-alt"></span>
+                    <span class="dashicons dashicons-arrow-left-alt" aria-hidden="true"></span><span class="cpp-close-fullscreen-label">Volver</span>
                 </button>
                 <h2>Comunidad y Sugerencias 💡</h2>
                 <div style="margin-left: auto; display: flex; gap: 10px;">
@@ -169,7 +169,7 @@ function cpp_shortcode_cuaderno_notas_classroom() {
                                 <h2 id="cpp-sugerencia-section-title" style="margin: 0; border: none; padding: 0;">Solicitudes de Mejoras y Funcionalidades</h2>
                                 <p id="cpp-sugerencia-section-desc" style="color: #666; margin-top: 5px; font-size: 14px;">Propón nuevas ideas para el cuaderno y vota las que más te gusten para implementarlas entre todos.</p>
                             </div>
-                            <div style="display: flex; align-items: center; gap: 8px;">
+                            <div class="cpp-u-row">
                                 <label for="cpp-sugerencia-orden-filter" style="font-size: 13px; font-weight: 500; color: #555;">Ordenar por:</label>
                                 <select id="cpp-sugerencia-orden-filter" class="cpp-select-sm">
                                     <option value="votos">Más votadas</option>
@@ -188,8 +188,8 @@ function cpp_shortcode_cuaderno_notas_classroom() {
 
         <!-- Modal para Crear Nueva Sugerencia / Pregunta -->
         <div id="cpp-modal-crear-sugerencia" class="cpp-modal" style="display: none;">
-            <div class="cpp-modal-content" style="max-width: 550px;">
-                <span class="cpp-modal-close">&times;</span>
+            <div class="cpp-modal-content cpp-u-maxw-550">
+                <button type="button" class="cpp-modal-close" aria-label="Cerrar">&times;</button>
                 <h2 id="cpp-modal-crear-sugerencia-title">Publicar Entrada</h2>
                 <form id="cpp-form-crear-sugerencia">
                     <!-- Campo Honeypot anti-spam (oculto para usuarios reales) -->
@@ -198,7 +198,7 @@ function cpp_shortcode_cuaderno_notas_classroom() {
                     </div>
                     <div class="cpp-form-group">
                         <label for="cpp-sugerencia-tipo-input">Tipo de publicación:</label>
-                        <select id="cpp-sugerencia-tipo-input" name="tipo" style="width: 100%;">
+                        <select id="cpp-sugerencia-tipo-input" name="tipo" class="cpp-u-w100">
                             <option value="propuesta">💡 Solicitud de Nueva Funcionalidad / Mejora</option>
                             <option value="duda">💬 Pregunta / Comentario sobre la App</option>
                         </select>
@@ -222,7 +222,7 @@ function cpp_shortcode_cuaderno_notas_classroom() {
         <!-- Modal para Ver Detalle y Comentarios de una Sugerencia -->
         <div id="cpp-modal-detalle-sugerencia" class="cpp-modal" style="display: none;">
             <div class="cpp-modal-content" style="max-width: 650px;">
-                <span class="cpp-modal-close">&times;</span>
+                <button type="button" class="cpp-modal-close" aria-label="Cerrar">&times;</button>
                 <div id="cpp-sugerencia-detalle-body">
                     <!-- Contenido cargado dinámicamente -->
                     <p class="cpp-cuaderno-cargando">Cargando detalles y comentarios...</p>
@@ -234,7 +234,7 @@ function cpp_shortcode_cuaderno_notas_classroom() {
         <div id="cpp-class-settings-page-container" class="cpp-fullscreen-settings-page" style="display: none;">
             <div class="cpp-fullscreen-settings-header">
                 <button id="cpp-close-class-settings-btn" class="cpp-btn-icon cpp-close-fullscreen-btn" title="Volver al cuaderno">
-                    <span class="dashicons dashicons-arrow-left-alt"></span>
+                    <span class="dashicons dashicons-arrow-left-alt" aria-hidden="true"></span><span class="cpp-close-fullscreen-label">Volver</span>
                 </button>
                 <h2 id="cpp-class-settings-page-title">Ajustes de la Clase</h2>
             </div>
@@ -270,7 +270,7 @@ function cpp_shortcode_cuaderno_notas_classroom() {
                                     <input type="text" id="nombre_clase_config" name="nombre_clase" required maxlength="16">
                                 </div>
                                 <div class="cpp-form-group" id="cpp-opcion-clase-ejemplo-container" style="display: none;">
-                                    <label style="font-weight:normal; display:flex; align-items: center; gap: 8px;">
+                                    <label class="cpp-u-fw-normal cpp-u-row">
                                         <input type="checkbox" id="rellenar_clase_ejemplo" name="rellenar_clase_ejemplo">
                                         Rellenar la clase con datos de ejemplo
                                     </label>
@@ -295,7 +295,7 @@ function cpp_shortcode_cuaderno_notas_classroom() {
                                     <small>Los alumnos con una nota final inferior a esta se considerarán suspensos.</small>
                                 </div>
 
-                                <div class="cpp-config-actions" style="display: flex; gap: 10px; align-items: center;">
+                                <div class="cpp-config-actions cpp-u-row-10">
                                     <button type="submit" class="cpp-btn cpp-btn-primary cpp-config-submit-btn" id="cpp-submit-clase-btn-config"><span class="dashicons dashicons-saved"></span> Guardar Clase</button>
                                     <button type="button" class="cpp-btn cpp-btn-secondary" id="cpp-duplicar-clase-config-btn" style="display: none; margin-left: auto;"><span class="dashicons dashicons-admin-page"></span> Duplicar Clase</button>
                                     <button type="button" class="cpp-btn cpp-btn-secondary" id="cpp-archivar-clase-config-btn" style="display: none;"><span class="dashicons dashicons-archive"></span> Archivar Clase</button>
@@ -331,7 +331,7 @@ function cpp_shortcode_cuaderno_notas_classroom() {
         <div id="cpp-general-settings-page-container" class="cpp-fullscreen-settings-page" style="display: none;">
             <div class="cpp-fullscreen-settings-header">
                 <button type="button" id="cpp-close-general-settings-btn" class="cpp-btn-icon cpp-close-fullscreen-btn" title="Volver al cuaderno">
-                    <span class="dashicons dashicons-arrow-left-alt"></span>
+                    <span class="dashicons dashicons-arrow-left-alt" aria-hidden="true"></span><span class="cpp-close-fullscreen-label">Volver</span>
                 </button>
                 <h2>Ajustes Generales</h2>
             </div>
@@ -370,8 +370,8 @@ function cpp_shortcode_cuaderno_notas_classroom() {
                                 <div class="cpp-form-section">
                                     <h3>Días festivos</h3>
                                     <div id="cpp-holidays-list" class="cpp-dynamic-list"></div>
-                                    <div class="cpp-form-group" style="display: flex; gap: 10px; align-items: flex-end;">
-                                        <div style="flex-grow: 1;">
+                                    <div class="cpp-form-group cpp-u-row-end">
+                                        <div class="cpp-u-grow">
                                             <label for="cpp-new-holiday-name">Nombre (opcional):</label>
                                             <input type="text" id="cpp-new-holiday-name" placeholder="Ej: Navidad, Día del Trabajador..." maxlength="40">
                                         </div>
@@ -386,16 +386,16 @@ function cpp_shortcode_cuaderno_notas_classroom() {
                                     <h3>Periodos de vacaciones</h3>
                                     <div id="cpp-vacations-list" class="cpp-dynamic-list"></div>
                                     <div class="cpp-form-group" style="display: flex; flex-direction: column; gap: 10px;">
-                                        <div style="width: 100%;">
+                                        <div class="cpp-u-w100">
                                             <label for="cpp-new-vacation-name">Nombre (opcional):</label>
-                                            <input type="text" id="cpp-new-vacation-name" placeholder="Ej: Semana Santa, Vacaciones de Verano..." style="width: 100%;" maxlength="40">
+                                            <input type="text" id="cpp-new-vacation-name" placeholder="Ej: Semana Santa, Vacaciones de Verano..." class="cpp-u-w100" maxlength="40">
                                         </div>
-                                        <div style="display: flex; gap: 10px; align-items: flex-end;">
-                                            <div style="flex-grow: 1;">
-                                                <label>Inicio: <input type="date" id="cpp-new-vacation-start" style="width: 100%;"></label>
+                                        <div class="cpp-u-row-end">
+                                            <div class="cpp-u-grow">
+                                                <label>Inicio: <input type="date" id="cpp-new-vacation-start" class="cpp-u-w100"></label>
                                             </div>
-                                            <div style="flex-grow: 1;">
-                                                <label>Fin: <input type="date" id="cpp-new-vacation-end" style="width: 100%;"></label>
+                                            <div class="cpp-u-grow">
+                                                <label>Fin: <input type="date" id="cpp-new-vacation-end" class="cpp-u-w100"></label>
                                             </div>
                                             <button type="button" id="cpp-add-vacation-btn" class="cpp-btn cpp-btn-secondary">Añadir</button>
                                         </div>
@@ -450,7 +450,7 @@ function cpp_shortcode_cuaderno_notas_classroom() {
                                 <div class="cpp-form-section">
                                     <h3>Redondeo de Notas Finales</h3>
                                     <div class="cpp-form-group">
-                                        <label for="cpp-eval-rounding-mode" style="font-weight: 600; display: block; margin-bottom: 6px;">Modo de redondeo:</label>
+                                        <label for="cpp-eval-rounding-mode" class="cpp-u-label-strong">Modo de redondeo:</label>
                                         <select id="cpp-eval-rounding-mode" name="rounding_mode" class="cpp-evaluacion-selector" style="width: 100%; max-width: 450px;">
                                             <option value="none">Sin redondeo (mostrar decimales según la base)</option>
                                             <option value="nearest">Redondeo estándar al entero más cercano (ej. 6.5 → 7)</option>
@@ -463,30 +463,30 @@ function cpp_shortcode_cuaderno_notas_classroom() {
 
                                     <div class="cpp-form-group" id="cpp-eval-threshold-container" style="display: none; margin-top: 10px;">
                                         <label for="cpp-eval-rounding-threshold" style="font-weight: 600; display: block; margin-bottom: 4px;">Umbral para redondear al entero superior (de 0.10 a 0.90):</label>
-                                        <input type="number" id="cpp-eval-rounding-threshold" name="rounding_threshold" step="0.05" min="0.1" max="0.9" value="0.5" style="width: 120px;">
-                                        <small style="display: block; color: #666; margin-top: 4px;">Si la parte decimal de la nota es igual o superior al umbral (ej. 0.5), la nota se redondea al entero superior; si es inferior, al entero inferior.</small>
+                                        <input type="number" id="cpp-eval-rounding-threshold" name="rounding_threshold" step="0.05" min="0.1" max="0.9" value="0.5" class="cpp-u-w120">
+                                        <small class="cpp-u-help-block">Si la parte decimal de la nota es igual o superior al umbral (ej. 0.5), la nota se redondea al entero superior; si es inferior, al entero inferior.</small>
                                     </div>
 
                                     <div class="cpp-form-group" id="cpp-eval-scope-container" style="display: none; margin-top: 15px;">
-                                        <label style="font-weight: 600; display: block; margin-bottom: 6px;">Aplicar redondeo a:</label>
-                                        <div style="display: flex; flex-direction: column; gap: 8px;">
-                                            <label style="cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                                        <label class="cpp-u-label-strong">Aplicar redondeo a:</label>
+                                        <div class="cpp-u-stack">
+                                            <label class="cpp-u-check-row">
                                                 <input type="radio" name="rounding_scope" value="both" checked>
                                                 <span>A ambas (Nota Final de Evaluación y Nota Media Final)</span>
                                             </label>
-                                            <label style="cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                                            <label class="cpp-u-check-row">
                                                 <input type="radio" name="rounding_scope" value="evaluacion">
                                                 <span>Solo a la Nota Final de cada Evaluación</span>
                                             </label>
-                                            <label style="cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                                            <label class="cpp-u-check-row">
                                                 <input type="radio" name="rounding_scope" value="media">
                                                 <span>Solo a la Nota Media Final de la clase</span>
                                             </label>
                                         </div>
                                     </div>
 
-                                    <div class="cpp-form-group" style="margin-top: 15px;">
-                                        <label style="cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                                    <div class="cpp-form-group cpp-u-mt-15">
+                                        <label class="cpp-u-check-row">
                                             <input type="checkbox" id="cpp-eval-show-exact-grade" name="show_exact_grade" value="1">
                                             <span>Mostrar la nota exacta con decimales entre paréntesis junto a la nota redondeada (ej. <strong>7</strong> <small style="font-size: 11px; opacity: 0.8; font-weight: normal;">(6.54)</small>)</span>
                                         </label>
@@ -495,14 +495,14 @@ function cpp_shortcode_cuaderno_notas_classroom() {
 
                                 <div class="cpp-form-section">
                                     <h3>Base de Cálculo de la Nota Media Final</h3>
-                                    <div class="cpp-form-group" style="margin-bottom: 15px;">
-                                        <label style="font-weight: 600; display: block; margin-bottom: 6px;">Valores para promediar las evaluaciones:</label>
-                                        <div style="display: flex; flex-direction: column; gap: 8px;">
-                                            <label style="cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                                    <div class="cpp-form-group cpp-u-mb-15">
+                                        <label class="cpp-u-label-strong">Valores para promediar las evaluaciones:</label>
+                                        <div class="cpp-u-stack">
+                                            <label class="cpp-u-check-row">
                                                 <input type="radio" name="calculation_base" value="exact" checked>
                                                 <span>Usar notas exactas con decimales (recomendado por precisión)</span>
                                             </label>
-                                            <label style="cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                                            <label class="cpp-u-check-row">
                                                 <input type="radio" name="calculation_base" value="rounded">
                                                 <span>Usar notas ya redondeadas (coincidencia exacta con boletines)</span>
                                             </label>
@@ -516,36 +516,36 @@ function cpp_shortcode_cuaderno_notas_classroom() {
                                         </label>
                                         <div id="cpp-eval-grace-container" style="display: none; margin-top: 8px; margin-left: 24px;">
                                             <label for="cpp-eval-grace-threshold" style="display: block; font-size: 13px; margin-bottom: 4px;">Nota mínima para considerar aprobado (ej. 4.50 en escala sobre 10 o 45 en base 100):</label>
-                                            <input type="number" id="cpp-eval-grace-threshold" name="grace_pass_threshold" step="0.05" min="0" max="100" value="4.50" style="width: 120px;">
-                                            <small style="display: block; color: #666; margin-top: 4px;">Las notas iguales o superiores a esta pero inferiores al aprobado de la clase subirán al aprobado automáticamente.</small>
+                                            <input type="number" id="cpp-eval-grace-threshold" name="grace_pass_threshold" step="0.05" min="0" max="100" value="4.50" class="cpp-u-w120">
+                                            <small class="cpp-u-help-block">Las notas iguales o superiores a esta pero inferiores al aprobado de la clase subirán al aprobado automáticamente.</small>
                                         </div>
                                     </div>
                                 </div>
 
                                 <div class="cpp-form-section">
                                     <h3>Cálculo y Gestión de Calificaciones</h3>
-                                    <div class="cpp-form-group" style="margin-bottom: 15px;">
-                                        <label style="font-weight: 600; display: block; margin-bottom: 6px;">Tratamiento de actividades sin nota (casillas vacías):</label>
-                                        <div style="display: flex; flex-direction: column; gap: 8px;">
-                                            <label style="cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                                    <div class="cpp-form-group cpp-u-mb-15">
+                                        <label class="cpp-u-label-strong">Tratamiento de actividades sin nota (casillas vacías):</label>
+                                        <div class="cpp-u-stack">
+                                            <label class="cpp-u-check-row">
                                                 <input type="radio" name="empty_grades" value="ignore" checked>
                                                 <span>Ignorar actividades sin nota en el promedio (recomendado)</span>
                                             </label>
-                                            <label style="cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                                            <label class="cpp-u-check-row">
                                                 <input type="radio" name="empty_grades" value="zero">
                                                 <span>Tratar casillas vacías como 0 en el cálculo</span>
                                             </label>
                                         </div>
                                     </div>
 
-                                    <div class="cpp-form-group" style="margin-bottom: 15px;">
-                                        <label style="font-weight: 600; display: block; margin-bottom: 6px;">Método de cálculo por defecto para nuevas evaluaciones:</label>
-                                        <div style="display: flex; flex-direction: column; gap: 8px;">
-                                            <label style="cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                                    <div class="cpp-form-group cpp-u-mb-15">
+                                        <label class="cpp-u-label-strong">Método de cálculo por defecto para nuevas evaluaciones:</label>
+                                        <div class="cpp-u-stack">
+                                            <label class="cpp-u-check-row">
                                                 <input type="radio" name="default_calc_method" value="ponderada" checked>
                                                 <span>Media Ponderada por Criterios</span>
                                             </label>
-                                            <label style="cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                                            <label class="cpp-u-check-row">
                                                 <input type="radio" name="default_calc_method" value="total">
                                                 <span>Media Aritmética Simple</span>
                                             </label>
@@ -553,7 +553,7 @@ function cpp_shortcode_cuaderno_notas_classroom() {
                                     </div>
 
                                     <div class="cpp-form-group">
-                                        <label style="cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                                        <label class="cpp-u-check-row">
                                             <input type="checkbox" id="cpp-eval-highlight-grades" name="highlight_grades" value="1" checked>
                                             <span>Destacar visualmente aprobados y suspensos en el cuaderno según la nota mínima de la clase</span>
                                         </label>
@@ -609,11 +609,11 @@ function cpp_shortcode_cuaderno_notas_classroom() {
                     <?php endif; ?>
                 </ul>
             </nav>
-            <div class="cpp-sidebar-footer" style="display: flex; flex-direction: column; gap: 8px;">
+            <div class="cpp-sidebar-footer cpp-u-stack">
                 <button class="cpp-btn cpp-btn-primary cpp-sidebar-add-clase-btn" id="cpp-btn-nueva-clase-sidebar">
                     <span class="dashicons dashicons-plus"></span> Nueva Clase
                 </button>
-                <button class="cpp-btn cpp-btn-secondary" id="cpp-btn-ver-clases-archivadas-sidebar" style="width: 100%; justify-content: center;">
+                <button class="cpp-btn cpp-btn-secondary cpp-u-w100 cpp-u-justify-center" id="cpp-btn-ver-clases-archivadas-sidebar">
                     <span class="dashicons dashicons-archive"></span> Clases archivadas
                 </button>
             </div>
@@ -672,14 +672,13 @@ function cpp_shortcode_cuaderno_notas_classroom() {
                         </button>
                     </div>
                     <div class="cpp-user-menu-container">
-                        <button class="cpp-user-menu-avatar-btn">
+                        <button class="cpp-user-menu-avatar-btn" aria-label="Menú de usuario" aria-haspopup="true">
                             <img src="<?php echo esc_url(get_avatar_url($user_id)); ?>" alt="Avatar de usuario">
                         </button>
                         <div class="cpp-user-menu-dropdown">
                             <ul>
-                                <li><a href="#">Mi Cuenta</a></li>
-                                <li><a href="#">Ayuda</a></li>
-                                <li><a href="#">Contacto</a></li>
+                                <li><a href="<?php echo esc_url(get_edit_profile_url($user_id)); ?>">Mi cuenta</a></li>
+                                <li><a href="#" id="cpp-user-menu-help-btn">Ayuda y dudas</a></li>
                                 <li><a href="#" id="cpp-user-menu-about-btn">Acerca de</a></li>
                                 <li><a href="<?php echo esc_url(wp_logout_url(get_permalink())); ?>">Cerrar Sesión</a></li>
                             </ul>
@@ -713,17 +712,17 @@ function cpp_shortcode_cuaderno_notas_classroom() {
                             </div>
                         </div>
                         <div id="cpp-cuaderno-no-alumnos-mensaje" class="cpp-empty-state-container" style="display: none; text-align: center; padding: 40px 20px;">
-                            <h2 class="cpp-empty-state-title" style="font-size: 24px; color: #333; margin-bottom: 15px;">🚀 ¡Prepara tu nueva clase para la aventura!</h2>
-                            <p class="cpp-empty-state-text" style="font-size: 16px; color: #666; max-width: 600px; margin: 0 auto 15px auto;">
+                            <h2 class="cpp-empty-state-title">🚀 ¡Prepara tu nueva clase para la aventura!</h2>
+                            <p class="cpp-empty-state-text cpp-empty-state-text-tight">
                                 Tu aula está lista, ¡ahora solo faltan los protagonistas! Antes de poder verlos aquí, necesitas crear sus perfiles en tu fichero de 'Alumnos'.
                             </p>
-                            <p class="cpp-empty-state-text" style="font-size: 16px; color: #666; max-width: 600px; margin: 0 auto 25px auto;">
+                            <p class="cpp-empty-state-text">
                                 Es como crear los cromos de tus superhéroes: una vez que los tienes, ¡puedes llevarlos a cualquier aventura (o clase) que imagines!
                             </p>
-                            <p class="cpp-empty-state-text" style="font-size: 16px; color: #666; max-width: 600px; margin: 0 auto 25px auto;">
+                            <p class="cpp-empty-state-text">
                                 👇 Haz clic en uno de los botones de abajo para empezar a crear tu equipo.
                             </p>
-                            <div class="cpp-empty-state-actions" style="display: flex; justify-content: center; gap: 15px; margin-top: 25px;">
+                            <div class="cpp-empty-state-actions">
                                 <button class="cpp-btn cpp-btn-primary cpp-btn-lg" id="cpp-btn-ir-a-crear-alumnos">
                                     ✨ Crear mis alumnos ahora
                                 </button>
@@ -774,7 +773,7 @@ function cpp_shortcode_cuaderno_notas_classroom() {
     <!-- Modals that need to be available globally -->
     <div id="cpp-sesion-modal" class="cpp-modal" style="display:none;">
         <div class="cpp-modal-content">
-            <span class="cpp-modal-close">&times;</span>
+            <button type="button" class="cpp-modal-close" aria-label="Cerrar">&times;</button>
             <h2 id="cpp-sesion-modal-title">Nueva Sesión</h2>
             <form id="cpp-sesion-form">
                 <input type="hidden" id="cpp-sesion-id" name="sesion_id">
@@ -788,7 +787,7 @@ function cpp_shortcode_cuaderno_notas_classroom() {
     </div>
     <div id="cpp-copy-sesion-modal" class="cpp-modal" style="display:none;">
         <div class="cpp-modal-content">
-            <span class="cpp-modal-close">&times;</span>
+            <button type="button" class="cpp-modal-close" aria-label="Cerrar">&times;</button>
             <h2 id="cpp-copy-sesion-modal-title">Copiar Sesiones</h2>
             <form id="cpp-copy-sesion-form">
                 <div class="cpp-form-group">
@@ -807,13 +806,13 @@ function cpp_shortcode_cuaderno_notas_classroom() {
     </div>
     <div id="cpp-share-week-modal" class="cpp-modal" style="display:none;">
         <div class="cpp-modal-content">
-            <span class="cpp-modal-close">&times;</span>
+            <button type="button" class="cpp-modal-close" aria-label="Cerrar">&times;</button>
             <h2>Compartir Programación Semanal</h2>
             <p>Genera un enlace público para que otros puedan ver tu programación de la semana sin necesidad de iniciar sesión.</p>
 
             <div class="cpp-form-group">
                 <label for="cpp-share-token">Nombre personalizado para el enlace:</label>
-                <input type="text" id="cpp-share-token" placeholder="Ej: nombreapellido" style="width: 100%;">
+                <input type="text" id="cpp-share-token" placeholder="Ej: nombreapellido" class="cpp-u-w100">
                 <p class="description">Este será el identificador en la URL (ej: .../?shared_token=nombreprofe)</p>
             </div>
 
@@ -829,7 +828,7 @@ function cpp_shortcode_cuaderno_notas_classroom() {
                 <div class="cpp-form-group">
                     <label for="cpp-share-link-input">Enlace para compartir:</label>
                     <div style="display: flex; gap: 5px;">
-                        <input type="text" id="cpp-share-link-input" readonly style="flex-grow: 1;">
+                        <input type="text" id="cpp-share-link-input" readonly class="cpp-u-grow">
                         <button id="cpp-copy-share-link-btn" class="cpp-btn cpp-btn-primary">
                             <span class="dashicons dashicons-admin-page"></span> Copiar
                         </button>
@@ -841,7 +840,7 @@ function cpp_shortcode_cuaderno_notas_classroom() {
 
     <div id="cpp-pdf-download-modal" class="cpp-modal" style="display:none;">
         <div class="cpp-modal-content">
-            <span class="cpp-modal-close">&times;</span>
+            <button type="button" class="cpp-modal-close" aria-label="Cerrar">&times;</button>
             <h2>Descargar Programación</h2>
             <p>Elige el rango de la programación que deseas descargar en formato PDF.</p>
             <div class="cpp-modal-actions-grid">
@@ -866,7 +865,7 @@ function cpp_shortcode_cuaderno_notas_classroom() {
 
     <div id="cpp-pdf-range-modal" class="cpp-modal" style="display:none;">
         <div class="cpp-modal-content">
-            <span class="cpp-modal-close">&times;</span>
+            <button type="button" class="cpp-modal-close" aria-label="Cerrar">&times;</button>
             <h2>Seleccionar Rango de Fechas</h2>
             <p>Elige las fechas de inicio y fin para la descarga del PDF.</p>
             <form id="cpp-pdf-range-form">
@@ -897,7 +896,7 @@ function cpp_shortcode_cuaderno_notas_classroom() {
             ?>
             <div class="cpp-modal" id="cpp-modal-copy-students">
                 <div class="cpp-modal-content">
-                    <span class="cpp-modal-close">&times;</span>
+                    <button type="button" class="cpp-modal-close" aria-label="Cerrar">&times;</button>
                     <h2>Copiar Alumnos de otra Clase</h2>
                     <p>Selecciona una clase de origen para copiar sus alumnos a la clase actual.</p>
                     <form id="cpp-form-copy-students">
@@ -923,7 +922,7 @@ function cpp_shortcode_cuaderno_notas_classroom() {
             ?>
             <div class="cpp-modal" id="cpp-modal-symbol-palette">
                 <div class="cpp-modal-content">
-                    <span class="cpp-modal-close">&times;</span>
+                    <button type="button" class="cpp-modal-close" aria-label="Cerrar">&times;</button>
                     <h2>Paleta de Símbolos</h2>
                     <p>Haz clic en un símbolo para insertarlo. Edita la leyenda y pulsa Guardar.</p>
                     <div id="cpp-symbol-list-container">
@@ -942,8 +941,8 @@ function cpp_shortcode_cuaderno_notas_classroom() {
         if (empty(did_action('cpp_modal_clases_archivadas_outputted'))) {
             ?>
             <div class="cpp-modal" id="cpp-modal-clases-archivadas" style="display:none;">
-                <div class="cpp-modal-content" style="max-width: 600px;">
-                    <span class="cpp-modal-close">&times;</span>
+                <div class="cpp-modal-content cpp-u-maxw-600">
+                    <button type="button" class="cpp-modal-close" aria-label="Cerrar">&times;</button>
                     <h2>Clases Archivadas</h2>
                     <p style="margin-bottom: 15px; color: #666;">
                         Las clases archivadas no aparecen en el cuaderno ni en la programación. Puedes desarchivarlas en cualquier momento para restaurar todos sus datos.
@@ -961,8 +960,8 @@ function cpp_shortcode_cuaderno_notas_classroom() {
         if (empty(did_action('cpp_modal_clonar_ponderaciones_remap_outputted'))) {
             ?>
             <div class="cpp-modal" id="cpp-modal-clonar-ponderaciones-remap" style="display:none;">
-                <div class="cpp-modal-content" style="max-width: 600px;">
-                    <span class="cpp-modal-close">&times;</span>
+                <div class="cpp-modal-content cpp-u-maxw-600">
+                    <button type="button" class="cpp-modal-close" aria-label="Cerrar">&times;</button>
                     <h2>Reasignación de Criterios para Actividades</h2>
                     <p style="margin-bottom: 15px; color: #555; font-size: 14px;">
                         Esta evaluación contiene actividades con criterios asignados. Selecciona a qué nuevo criterio deseas reasignar las actividades de cada criterio actual:
@@ -987,7 +986,7 @@ function cpp_shortcode_cuaderno_notas_classroom() {
         ?>
         <div class="cpp-modal" id="cpp-modal-clase">
             <div class="cpp-modal-content">
-                <span class="cpp-modal-close">&times;</span>
+                <button type="button" class="cpp-modal-close" aria-label="Cerrar">&times;</button>
                 <h2 id="cpp-modal-clase-titulo">Crear Nueva Clase</h2>
 
                 <div class="cpp-tab-nav">
@@ -1005,7 +1004,7 @@ function cpp_shortcode_cuaderno_notas_classroom() {
                             <input type="text" id="nombre_clase_modal" name="nombre_clase" required maxlength="16">
                         </div>
                         <div class="cpp-form-group" id="cpp-opcion-clase-ejemplo-container">
-                            <label style="font-weight:normal; display:flex; align-items: center; gap: 8px;">
+                            <label class="cpp-u-fw-normal cpp-u-row">
                                 <input type="checkbox" id="rellenar_clase_ejemplo" name="rellenar_clase_ejemplo">
                                 Rellenar la clase con datos de ejemplo
                             </label>
@@ -1043,7 +1042,7 @@ function cpp_shortcode_cuaderno_notas_classroom() {
                         </div>
                     </div>
 
-                    <div class="cpp-modal-actions" style="display: flex; gap: 10px; align-items: center;">
+                    <div class="cpp-modal-actions cpp-u-row-10">
                         <button type="button" class="cpp-btn cpp-btn-secondary" id="cpp-duplicar-clase-modal-btn" style="display: none; margin-right: auto;">
                             <span class="dashicons dashicons-admin-page"></span> Duplicar Clase
                         </button>
@@ -1068,26 +1067,26 @@ function cpp_shortcode_cuaderno_notas_classroom() {
         if (empty(did_action('cpp_modal_duplicar_clase_outputted'))) {
             ?>
             <div class="cpp-modal" id="cpp-modal-duplicar-clase" style="display:none;">
-                <div class="cpp-modal-content" style="max-width: 550px;">
-                    <span class="cpp-modal-close">&times;</span>
+                <div class="cpp-modal-content cpp-u-maxw-550">
+                    <button type="button" class="cpp-modal-close" aria-label="Cerrar">&times;</button>
                     <h2>Duplicar Clase</h2>
                     <form id="cpp-form-duplicar-clase">
                         <input type="hidden" id="cpp-duplicar-clase-id" name="clase_id" value="">
 
                         <div class="cpp-form-group">
                             <label for="cpp-duplicar-clase-nombre">Nombre de la nueva clase (máx. 16 caracteres):</label>
-                            <input type="text" id="cpp-duplicar-clase-nombre" name="nuevo_nombre" required maxlength="16" style="width: 100%;">
+                            <input type="text" id="cpp-duplicar-clase-nombre" name="nuevo_nombre" required maxlength="16" class="cpp-u-w100">
                         </div>
 
-                        <div class="cpp-form-group" style="margin-top: 15px;">
+                        <div class="cpp-form-group cpp-u-mt-15">
                             <label style="font-weight: bold; margin-bottom: 8px; display: block;">Opciones de duplicación:</label>
 
                             <div style="margin-bottom: 12px; padding: 10px; border: 1px solid #e0e0e0; border-radius: 6px; background: #fafafa;">
-                                <label style="font-weight: 600; cursor: pointer; display: flex; align-items: flex-start; gap: 8px;">
-                                    <input type="radio" name="tipo_copia" value="total" checked style="margin-top: 3px;">
+                                <label class="cpp-u-check-row-top">
+                                    <input type="radio" name="tipo_copia" value="total" checked class="cpp-u-mt-3">
                                     <div>
                                         <span>Copia completa (Duplicar todo)</span>
-                                        <p style="font-weight: normal; font-size: 12px; color: #666; margin: 4px 0 0 0;">
+                                        <p class="cpp-u-help-text">
                                             Copia la clase íntegra: alumnos, evaluaciones, ponderaciones, actividades evaluables, calificaciones, programación/sesiones y asistencia.
                                         </p>
                                     </div>
@@ -1095,11 +1094,11 @@ function cpp_shortcode_cuaderno_notas_classroom() {
                             </div>
 
                             <div style="padding: 10px; border: 1px solid #e0e0e0; border-radius: 6px; background: #fafafa;">
-                                <label style="font-weight: 600; cursor: pointer; display: flex; align-items: flex-start; gap: 8px;">
-                                    <input type="radio" name="tipo_copia" value="parcial" style="margin-top: 3px;">
+                                <label class="cpp-u-check-row-top">
+                                    <input type="radio" name="tipo_copia" value="parcial" class="cpp-u-mt-3">
                                     <div>
                                         <span>Copia de estructura y alumnos (Nuevo curso)</span>
-                                        <p style="font-weight: normal; font-size: 12px; color: #666; margin: 4px 0 0 0;">
+                                        <p class="cpp-u-help-text">
                                             Copia únicamente los alumnos y la configuración de la clase con sus evaluaciones y ponderaciones. Deja vacías las actividades, notas, programación y asistencia.
                                         </p>
                                         <p style="font-weight: normal; font-size: 11px; color: #2962FF; font-style: italic; margin: 4px 0 0 0;">
@@ -1127,37 +1126,37 @@ function cpp_shortcode_cuaderno_notas_classroom() {
             ?>
             <div class="cpp-modal" id="cpp-modal-import-students">
                 <div class="cpp-modal-content">
-                    <span class="cpp-modal-close">&times;</span>
+                    <button type="button" class="cpp-modal-close" aria-label="Cerrar">&times;</button>
                     <h2 id="cpp-modal-import-students-titulo">Importar Alumnos desde Excel</h2>
                     <div id="cpp-import-step-1-upload">
                         <p>Sube un archivo Excel (.xlsx o .xls) con los datos de los alumnos. La primera fila debe contener las cabeceras "Nombre" y "Apellidos".</p>
                         <div class="cpp-form-group">
-                            <label for="cpp-btn-download-student-template" style="display:block; margin-bottom:5px;">Descarga una plantilla de ejemplo:</label>
+                            <label for="cpp-btn-download-student-template" class="cpp-u-block cpp-u-mb-5">Descarga una plantilla de ejemplo:</label>
                             <button type="button" class="cpp-btn cpp-btn-info" id="cpp-btn-download-student-template"><span class="dashicons dashicons-media-spreadsheet"></span> Descargar Plantilla</button>
                         </div>
-                        <hr style="margin: 20px 0;">
+                        <hr class="cpp-u-my-20">
                         <div class="cpp-form-group">
                             <label for="student_excel_file_input">Selecciona el archivo Excel:</label>
                             <input type="file" id="student_excel_file_input" name="student_excel_file" accept=".xlsx,.xls,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
                             <small>Formatos permitidos: .xlsx, .xls</small>
                         </div>
-                        <div id="cpp-upload-status-message" style="margin-top:10px; font-style: italic;"></div>
+                        <div id="cpp-upload-status-message" class="cpp-u-note"></div>
                         <button type="button" class="cpp-btn cpp-btn-primary" id="cpp-btn-upload-excel-file" disabled><span class="dashicons dashicons-upload"></span> Subir y Validar Archivo</button>
                     </div>
                     <div id="cpp-import-step-2-options" style="display:none; margin-top:20px;">
                         <h4>Archivo subido: <span id="cpp-uploaded-file-name-display"></span></h4>
                         <p>¿Cómo deseas importar los alumnos a la clase actual (<strong id="cpp-import-target-class-name"></strong>)?</p>
                         <div class="cpp-form-group">
-                            <label style="font-weight:normal; margin-bottom: 5px;"><input type="radio" name="import_mode" value="add" checked> Añadir alumnos a la lista existente.</label><br>
-                            <label style="font-weight:normal;"><input type="radio" name="import_mode" value="replace"> Reemplazar la lista actual de alumnos (¡borrará los alumnos y notas existentes!).</label>
+                            <label class="cpp-u-fw-normal cpp-u-mb-5"><input type="radio" name="import_mode" value="add" checked> Añadir alumnos a la lista existente.</label><br>
+                            <label class="cpp-u-fw-normal"><input type="radio" name="import_mode" value="replace"> Reemplazar la lista actual de alumnos (¡borrará los alumnos y notas existentes!).</label>
                         </div>
                         <button type="button" class="cpp-btn cpp-btn-primary" id="cpp-btn-confirm-student-import"><span class="dashicons dashicons-database-import"></span> Confirmar Importación</button>
-                        <button type="button" class="cpp-btn cpp-btn-secondary" id="cpp-btn-cancel-excel-import" style="margin-left:10px;">Cancelar</button>
+                        <button type="button" class="cpp-btn cpp-btn-secondary cpp-u-ml-10" id="cpp-btn-cancel-excel-import">Cancelar</button>
                     </div>
                     <div id="cpp-import-results" style="display:none; margin-top:20px; padding:10px; border:1px solid #ccc; background-color:#f9f9f9;">
                         <h4>Resultados de la Importación:</h4>
-                        <div id="cpp-import-results-message" style="margin-bottom:10px;"></div>
-                        <ul id="cpp-import-errors-list" style="max-height: 150px; overflow-y: auto; margin-top:10px; padding-left:20px;"></ul>
+                        <div id="cpp-import-results-message" class="cpp-u-mb-10"></div>
+                        <ul id="cpp-import-errors-list" class="cpp-u-scroll-list"></ul>
                     </div>
                 </div>
             </div>
@@ -1169,7 +1168,7 @@ function cpp_shortcode_cuaderno_notas_classroom() {
             ?>
             <div class="cpp-modal" id="cpp-modal-actividad-evaluable-cuaderno">
                 <div class="cpp-modal-content">
-                    <span class="cpp-modal-close">&times;</span>
+                    <button type="button" class="cpp-modal-close" aria-label="Cerrar">&times;</button>
                     <h2 id="cpp-modal-actividad-titulo-cuaderno">Añadir Actividad Evaluable</h2>
                     <form id="cpp-form-actividad-evaluable-cuaderno" novalidate>
                         <input type="hidden" id="clase_id_actividad_cuaderno_form" name="clase_id_actividad" value="">
@@ -1182,7 +1181,7 @@ function cpp_shortcode_cuaderno_notas_classroom() {
                         <div class="cpp-form-group"><label for="descripcion_actividad_cuaderno_textarea">Descripción (opcional):</label><textarea id="descripcion_actividad_cuaderno_textarea" name="descripcion_actividad" rows="3"></textarea></div>
                         
                         <div id="cpp-modal-actividad-conversion-area" style="border-top: 1px solid #e0e0e0; padding-top: 15px; margin-top: 20px; display: none;">
-                            <button type="button" class="cpp-btn cpp-btn-secondary" id="cpp-convertir-tarea-btn-modal" style="width: 100%; justify-content: center;" title="Convertir esta actividad en una tarea no evaluable">
+                            <button type="button" class="cpp-btn cpp-btn-secondary cpp-u-w100 cpp-u-justify-center" id="cpp-convertir-tarea-btn-modal" title="Convertir esta actividad en una tarea no evaluable">
                                 <span class="dashicons dashicons-clipboard"></span> Convertir en Tarea (No Evaluable)
                             </button>
                         </div>
@@ -1207,12 +1206,12 @@ function cpp_shortcode_cuaderno_notas_classroom() {
             ?>
             <div class="cpp-modal" id="cpp-modal-excel-options">
                 <div class="cpp-modal-content">
-                    <span class="cpp-modal-close">&times;</span>
+                    <button type="button" class="cpp-modal-close" aria-label="Cerrar">&times;</button>
                     <h2 id="cpp-modal-excel-options-titulo">Opciones de Descarga Excel</h2>
                     <div class="cpp-modal-excel-options-buttons" style="text-align: center;">
-                        <p style="margin-bottom: 20px;">¿Qué datos deseas descargar en formato Excel?</p>
+                        <p class="cpp-u-mb-20">¿Qué datos deseas descargar en formato Excel?</p>
 
-                        <div class="cpp-form-group" style="margin-bottom: 20px;">
+                        <div class="cpp-form-group cpp-u-mb-20">
                             <label style="font-weight: normal; cursor: pointer;">
                                 <input type="checkbox" id="cpp-excel-include-symbols" name="include_symbols">
                                 Tener en cuenta los símbolos para la exportación
@@ -1232,37 +1231,37 @@ function cpp_shortcode_cuaderno_notas_classroom() {
             ?>
             <div class="cpp-modal" id="cpp-modal-import-students">
                 <div class="cpp-modal-content">
-                    <span class="cpp-modal-close">&times;</span>
+                    <button type="button" class="cpp-modal-close" aria-label="Cerrar">&times;</button>
                     <h2 id="cpp-modal-import-students-titulo">Importar Alumnos desde Excel</h2>
                     <div id="cpp-import-step-1-upload">
                         <p>Sube un archivo Excel (.xlsx o .xls) con los datos de los alumnos. La primera fila debe contener las cabeceras "Nombre" y "Apellidos".</p>
                         <div class="cpp-form-group">
-                            <label for="cpp-btn-download-student-template" style="display:block; margin-bottom:5px;">Descarga una plantilla de ejemplo:</label>
+                            <label for="cpp-btn-download-student-template" class="cpp-u-block cpp-u-mb-5">Descarga una plantilla de ejemplo:</label>
                             <button type="button" class="cpp-btn cpp-btn-info" id="cpp-btn-download-student-template"><span class="dashicons dashicons-media-spreadsheet"></span> Descargar Plantilla</button>
                         </div>
-                        <hr style="margin: 20px 0;">
+                        <hr class="cpp-u-my-20">
                         <div class="cpp-form-group">
                             <label for="student_excel_file_input">Selecciona el archivo Excel:</label>
                             <input type="file" id="student_excel_file_input" name="student_excel_file" accept=".xlsx,.xls,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet">
                             <small>Formatos permitidos: .xlsx, .xls</small>
                         </div>
-                        <div id="cpp-upload-status-message" style="margin-top:10px; font-style: italic;"></div>
+                        <div id="cpp-upload-status-message" class="cpp-u-note"></div>
                         <button type="button" class="cpp-btn cpp-btn-primary" id="cpp-btn-upload-excel-file" disabled><span class="dashicons dashicons-upload"></span> Subir y Validar Archivo</button>
                     </div>
                     <div id="cpp-import-step-2-options" style="display:none; margin-top:20px;">
                         <h4>Archivo subido: <span id="cpp-uploaded-file-name-display"></span></h4>
                         <p>¿Cómo deseas importar los alumnos a la clase actual (<strong id="cpp-import-target-class-name"></strong>)?</p>
                         <div class="cpp-form-group">
-                            <label style="font-weight:normal; margin-bottom: 5px;"><input type="radio" name="import_mode" value="add" checked> Añadir alumnos a la lista existente.</label><br>
-                            <label style="font-weight:normal;"><input type="radio" name="import_mode" value="replace"> Reemplazar la lista actual de alumnos (¡borrará los alumnos y notas existentes!).</label>
+                            <label class="cpp-u-fw-normal cpp-u-mb-5"><input type="radio" name="import_mode" value="add" checked> Añadir alumnos a la lista existente.</label><br>
+                            <label class="cpp-u-fw-normal"><input type="radio" name="import_mode" value="replace"> Reemplazar la lista actual de alumnos (¡borrará los alumnos y notas existentes!).</label>
                         </div>
                         <button type="button" class="cpp-btn cpp-btn-primary" id="cpp-btn-confirm-student-import"><span class="dashicons dashicons-database-import"></span> Confirmar Importación</button>
-                        <button type="button" class="cpp-btn cpp-btn-secondary" id="cpp-btn-cancel-excel-import" style="margin-left:10px;">Cancelar</button>
+                        <button type="button" class="cpp-btn cpp-btn-secondary cpp-u-ml-10" id="cpp-btn-cancel-excel-import">Cancelar</button>
                     </div>
                     <div id="cpp-import-results" style="display:none; margin-top:20px; padding:10px; border:1px solid #ccc; background-color:#f9f9f9;">
                         <h4>Resultados de la Importación:</h4>
-                        <div id="cpp-import-results-message" style="margin-bottom:10px;"></div>
-                        <ul id="cpp-import-errors-list" style="max-height: 150px; overflow-y: auto; margin-top:10px; padding-left:20px;"></ul>
+                        <div id="cpp-import-results-message" class="cpp-u-mb-10"></div>
+                        <ul id="cpp-import-errors-list" class="cpp-u-scroll-list"></ul>
                     </div>
                 </div>
             </div>
@@ -1273,8 +1272,8 @@ function cpp_shortcode_cuaderno_notas_classroom() {
         if (empty(did_action('cpp_modal_asistencia_outputted'))) {
             ?>
             <div class="cpp-modal" id="cpp-modal-pending-grades">
-                <div class="cpp-modal-content" style="max-width: 600px;">
-                    <span class="cpp-modal-close">&times;</span>
+                <div class="cpp-modal-content cpp-u-maxw-600">
+                    <button type="button" class="cpp-modal-close" aria-label="Cerrar">&times;</button>
                     <div class="cpp-pending-modal-header-nav" style="display:flex; align-items:center; gap:10px; margin-bottom:15px;">
                         <button id="cpp-pending-back-btn" class="cpp-btn-icon" style="display:none;" title="Volver a la lista">
                             <span class="dashicons dashicons-arrow-left-alt"></span>
@@ -1291,7 +1290,7 @@ function cpp_shortcode_cuaderno_notas_classroom() {
 
             <div class="cpp-modal" id="cpp-modal-asistencia">
                 <div class="cpp-modal-content">
-                    <span class="cpp-modal-close">&times;</span>
+                    <button type="button" class="cpp-modal-close" aria-label="Cerrar">&times;</button>
                     <h2 id="cpp-modal-asistencia-titulo">Pasar Lista</h2>
                     <div class="cpp-modal-asistencia-controles" style="margin-bottom: 15px; display: flex; justify-content: space-between; align-items: center;">
                         <div class="cpp-form-group" style="margin-bottom:0; flex-grow: 1; margin-right:10px;">
@@ -1358,14 +1357,14 @@ function cpp_shortcode_semana_compartida() {
                     <button class="cpp-btn cpp-semana-today-btn" title="Ir al día de hoy">
                         <span class="dashicons dashicons-calendar-alt"></span> Hoy
                     </button>
-                    <div style="display: flex; align-items: center; gap: 8px;">
+                    <div class="cpp-u-row">
                         <button class="cpp-btn-icon cpp-semana-prev-btn" title="Semana Anterior">
                             <span class="dashicons dashicons-arrow-left-alt2"></span>
                         </button>
-                        <div class="cpp-semana-date-trigger-wrapper" style="display: inline-flex; align-items: center; gap: 6px; cursor: pointer;" title="Haga clic para elegir fecha">
-                            <h2 id="cpp-semana-header-date" style="margin: 0; font-size: 20px; font-weight: 500; color: #3c4043;"></h2>
-                            <span class="dashicons dashicons-calendar-alt cpp-semana-datepicker-icon" style="color: #1a73e8; font-size: 18px; width: 18px; height: 18px; opacity: 0.8;"></span>
-                            <input type="date" id="cpp-semana-datepicker-shared" style="position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none;">
+                        <div class="cpp-semana-date-trigger-wrapper cpp-u-inline-check" title="Haga clic para elegir fecha">
+                            <h2 id="cpp-semana-header-date" class="cpp-u-page-title"></h2>
+                            <span class="dashicons dashicons-calendar-alt cpp-semana-datepicker-icon cpp-u-info-icon"></span>
+                            <input type="date" id="cpp-semana-datepicker-shared" class="cpp-u-visually-hidden-input">
                         </div>
                         <button class="cpp-btn-icon cpp-semana-next-btn" title="Siguiente Semana">
                             <span class="dashicons dashicons-arrow-right-alt2"></span>
@@ -1390,7 +1389,7 @@ function cpp_shortcode_semana_compartida() {
         <!-- Modales necesarios para la vista pública -->
         <div id="cpp-pdf-download-modal" class="cpp-modal" style="display:none;">
             <div class="cpp-modal-content">
-                <span class="cpp-modal-close">&times;</span>
+                <button type="button" class="cpp-modal-close" aria-label="Cerrar">&times;</button>
                 <h2>Descargar Programación</h2>
                 <p>Elige el rango de la programación que deseas descargar en formato PDF.</p>
                 <div class="cpp-modal-actions-grid">
@@ -1412,7 +1411,7 @@ function cpp_shortcode_semana_compartida() {
 
         <div id="cpp-pdf-range-modal" class="cpp-modal" style="display:none;">
             <div class="cpp-modal-content">
-                <span class="cpp-modal-close">&times;</span>
+                <button type="button" class="cpp-modal-close" aria-label="Cerrar">&times;</button>
                 <h2>Seleccionar Rango de Fechas</h2>
                 <p>Elige las fechas de inicio y fin para la descarga del PDF.</p>
                 <form id="cpp-pdf-range-form">

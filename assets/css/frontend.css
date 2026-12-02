@@ -34,6 +34,14 @@ body.cpp-cuaderno-page-active {
     z-index: 100;
 }
 
+/* Algunos temas (p. ej. los temas de bloques) limitan el ancho del contenido de la
+   página con max-width/márgenes !important; el cuaderno siempre ocupa toda la pantalla. */
+.cpp-cuaderno-viewport-classroom,
+.cpp-cuaderno-viewport-classroom.cpp-cuaderno-viewport-classroom {
+    max-width: none !important;
+    margin: 0 !important;
+}
+
 body.admin-bar .cpp-cuaderno-viewport-classroom {
     top: 32px;
     height: calc(100vh - 32px);
@@ -1066,6 +1074,17 @@ tr.alumno-suspenso > td { background-color: #fce8e6 !important; }
 }
 .cpp-modal-close { position: absolute; top: 12px; right: 12px; font-size: 24px; color: #5f6368; cursor: pointer; line-height: 1; padding: 4px; border-radius: 50%; }
 .cpp-modal-close:hover { color: #202124; background-color: rgba(0,0,0,0.05); }
+/* La X de cerrar es ahora un <button> (accesible con teclado): quitar estilos de botón del tema */
+button.cpp-modal-close { background: none; border: 0; font-family: inherit; font-weight: normal; min-width: 32px; min-height: 32px; display: inline-flex; align-items: center; justify-content: center; box-shadow: none; z-index: 2; }
+button.cpp-modal-close:focus-visible { outline: 2px solid #1a73e8; outline-offset: 1px; color: #202124; }
+
+/* Foco visible para usuarios de teclado en todos los botones del cuaderno */
+.cpp-cuaderno-viewport-classroom button:focus-visible,
+.cpp-cuaderno-viewport-classroom a:focus-visible,
+.cpp-fullscreen-settings-page button:focus-visible,
+.cpp-fullscreen-settings-page a:focus-visible,
+.cpp-modal button:focus-visible,
+.cpp-modal a:focus-visible { outline: 2px solid #1a73e8; outline-offset: 2px; }
 .cpp-modal-content h2 { margin-top: 0; margin-bottom: 24px; font-size: 20px; font-weight: 500; color: #202124; flex-shrink: 0; }
 .cpp-form-group { margin-bottom: 20px; }
 .cpp-form-group label { display: block; margin-bottom: 8px; font-weight: 500; font-size: 14px; color: #3c4043; }
@@ -2800,6 +2819,28 @@ body.admin-bar .cpp-fullscreen-settings-page {
     margin-right: 15px;
     color: #555;
 }
+/* El botón de volver muestra texto para que quede claro cómo regresar al cuaderno */
+.cpp-fullscreen-settings-header .cpp-close-fullscreen-btn {
+    width: auto;
+    height: 36px;
+    padding: 0 12px 0 8px;
+    gap: 4px;
+    border-radius: 18px;
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #dadce0;
+    background: #fff;
+    font-size: 14px;
+    font-weight: 500;
+    color: #3c4043;
+    cursor: pointer;
+}
+.cpp-fullscreen-settings-header .cpp-close-fullscreen-btn:hover { background: #f1f3f4; }
+.cpp-close-fullscreen-label { line-height: 1; }
+@media (max-width: 480px) {
+    .cpp-close-fullscreen-label { display: none; }
+    .cpp-fullscreen-settings-header .cpp-close-fullscreen-btn { padding: 0 8px; border-color: transparent; }
+}
 
 .cpp-fullscreen-settings-content {
     flex-grow: 1;
@@ -3645,3 +3686,48 @@ body.admin-bar #cpp-main-loader {
         padding: 4px 6px !important;
     }
 }
+
+/* ==========================================================================
+   Utilidades (sustituyen a los estilos que estaban escritos dentro del HTML).
+   Se prefijan con "html body" y la clase repetida para mantener la misma prioridad que tenían los
+   estilos en línea frente a las reglas de componentes, sin usar !important
+   (así jQuery .show()/.hide() sigue funcionando).
+   ========================================================================== */
+html body .cpp-u-row.cpp-u-row { display: flex; align-items: center; gap: 8px; }
+html body .cpp-u-row-10.cpp-u-row-10 { display: flex; gap: 10px; align-items: center; }
+html body .cpp-u-row-end.cpp-u-row-end { display: flex; gap: 10px; align-items: flex-end; }
+html body .cpp-u-stack.cpp-u-stack { display: flex; flex-direction: column; gap: 8px; }
+html body .cpp-u-check-row.cpp-u-check-row { cursor: pointer; display: flex; align-items: center; gap: 8px; }
+html body .cpp-u-check-row-top.cpp-u-check-row-top { font-weight: 600; cursor: pointer; display: flex; align-items: flex-start; gap: 8px; }
+html body .cpp-u-inline-check.cpp-u-inline-check { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+html body .cpp-u-grow.cpp-u-grow { flex-grow: 1; }
+html body .cpp-u-w100.cpp-u-w100 { width: 100%; }
+html body .cpp-u-w120.cpp-u-w120 { width: 120px; }
+html body .cpp-u-justify-center.cpp-u-justify-center { justify-content: center; }
+html body .cpp-u-maxw-600.cpp-u-maxw-600 { max-width: 600px; }
+html body .cpp-u-maxw-550.cpp-u-maxw-550 { max-width: 550px; }
+html body .cpp-u-block.cpp-u-block { display: block; }
+html body .cpp-u-mb-5.cpp-u-mb-5 { margin-bottom: 5px; }
+html body .cpp-u-mb-10.cpp-u-mb-10 { margin-bottom: 10px; }
+html body .cpp-u-mb-15.cpp-u-mb-15 { margin-bottom: 15px; }
+html body .cpp-u-mb-20.cpp-u-mb-20 { margin-bottom: 20px; }
+html body .cpp-u-mt-3.cpp-u-mt-3 { margin-top: 3px; }
+html body .cpp-u-mt-15.cpp-u-mt-15 { margin-top: 15px; }
+html body .cpp-u-ml-10.cpp-u-ml-10 { margin-left: 10px; }
+html body .cpp-u-my-20.cpp-u-my-20 { margin: 20px 0; }
+html body .cpp-u-fw-normal.cpp-u-fw-normal { font-weight: normal; }
+html body .cpp-u-label-strong.cpp-u-label-strong { font-weight: 600; display: block; margin-bottom: 6px; }
+html body .cpp-u-help-text.cpp-u-help-text { font-weight: normal; font-size: 12px; color: #666; margin: 4px 0 0 0; }
+html body .cpp-u-help-block.cpp-u-help-block { display: block; color: #666; margin-top: 4px; }
+html body .cpp-u-note.cpp-u-note { margin-top: 10px; font-style: italic; }
+html body .cpp-u-page-title.cpp-u-page-title { margin: 0; font-size: 20px; font-weight: 500; color: #3c4043; }
+html body .cpp-u-info-icon.cpp-u-info-icon { color: #1a73e8; font-size: 18px; width: 18px; height: 18px; opacity: 0.8; }
+html body .cpp-u-scroll-list.cpp-u-scroll-list { max-height: 150px; overflow-y: auto; margin-top: 10px; padding-left: 20px; }
+html body .cpp-u-visually-hidden-input.cpp-u-visually-hidden-input { position: absolute; opacity: 0; width: 0; height: 0; pointer-events: none; }
+
+/* Pantalla "clase sin alumnos" */
+html body .cpp-empty-state-pad.cpp-empty-state-pad { text-align: center; padding: 40px 20px; }
+html body .cpp-empty-state-title.cpp-empty-state-title { font-size: 24px; color: #333; margin-bottom: 15px; }
+html body .cpp-empty-state-text.cpp-empty-state-text { font-size: 16px; color: #666; max-width: 600px; margin: 0 auto 25px auto; }
+html body .cpp-empty-state-text-tight.cpp-empty-state-text-tight { font-size: 16px; color: #666; max-width: 600px; margin: 0 auto 15px auto; }
+html body .cpp-empty-state-actions.cpp-empty-state-actions { display: flex; justify-content: center; gap: 15px; margin-top: 25px; flex-wrap: wrap; }

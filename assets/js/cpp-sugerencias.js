@@ -22,6 +22,16 @@
                 self.openSugerenciasPage();
             });
 
+            // "Ayuda y dudas" en el menú de usuario: abre Sugerencias en la pestaña Dudas
+            $(document).on('click', '#cpp-user-menu-help-btn', function(e) {
+                e.preventDefault();
+                $('.cpp-user-menu-dropdown').removeClass('show-dropdown');
+                $('.cpp-sugerencia-tab-link').removeClass('active');
+                $('.cpp-sugerencia-tab-link[data-sugerencia-tab="dudas"]').addClass('active');
+                self.activeTab = 'dudas';
+                self.openSugerenciasPage();
+            });
+
             // Cerrar pantalla de Sugerencias
             $(document).on('click', '#cpp-close-sugerencias-btn', function(e) {
                 e.preventDefault();
