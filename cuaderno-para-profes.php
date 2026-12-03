@@ -3,14 +3,14 @@
 /*
 Plugin Name: Cuaderno de profe
 Description: Gestión de clases y alumnos completamente desde el frontend.
-Version: 3.2.0
+Version: 3.3.0
 Author: Javier Vegas Serrano
 */
 
 defined('ABSPATH') or die('Acceso no permitido');
 
 // --- VERSIÓN ACTUALIZADA PARA LA NUEVA MIGRACIÓN ---
-define('CPP_VERSION', '3.2.0');
+define('CPP_VERSION', '3.3.0');
 
 // Constantes
 define('CPP_PLUGIN_DIR', plugin_dir_path(__FILE__));
@@ -55,6 +55,7 @@ function cpp_cargar_assets() {
     }
     wp_enqueue_style('cpp-programador-css', CPP_PLUGIN_URL . 'assets/css/cpp-programador.css', [$prev_css], $plugin_version);
     wp_enqueue_style('cpp-alumnos-css', CPP_PLUGIN_URL . 'assets/css/cpp-alumnos.css', ['cpp-programador-css'], $plugin_version);
+    wp_enqueue_style('cpp-pendientes-css', CPP_PLUGIN_URL . 'assets/css/cpp-pendientes.css', ['cpp-alumnos-css'], $plugin_version);
     wp_register_style('cpp-resumen-css', CPP_PLUGIN_URL . 'assets/css/cpp-resumen.css', [], $plugin_version);
 
     // Scripts de librerías
@@ -83,6 +84,7 @@ function cpp_cargar_assets() {
 
     // La versión del plugin en la URL ya fuerza a los navegadores a descargar la última copia.
     wp_enqueue_script('cpp-cuaderno-app', CPP_PLUGIN_URL . 'assets/js/cpp-cuaderno.js', ['cpp-core-js', 'cpp-programador-js'], $plugin_version, true);
+    wp_enqueue_script('cpp-cuaderno-pendientes', CPP_PLUGIN_URL . 'assets/js/cpp-cuaderno-pendientes.js', ['cpp-cuaderno-app'], $plugin_version, true);
 
     wp_enqueue_script('cpp-modales-general-js', CPP_PLUGIN_URL . 'assets/js/cpp-modales-general.js', ['cpp-core-js'], $plugin_version, true);
     wp_enqueue_script('cpp-configuracion-js', CPP_PLUGIN_URL . 'assets/js/cpp-configuracion.js', ['cpp-core-js'], $plugin_version, true);

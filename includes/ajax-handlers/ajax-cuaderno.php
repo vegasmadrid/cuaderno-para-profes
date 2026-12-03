@@ -116,6 +116,25 @@ function cpp_ajax_cargar_cuaderno_clase() {
         });
     }
 
+    // Notas pendientes (huecos vacíos sin contar actividades con fecha futura)
+    $hoy_pendientes = cpp_pendientes_hoy();
+    $actividades_futuras = [];
+    $total_pendientes = 0;
+    if ($evaluacion_activa_id === 'final') {
+        $total_pendientes = cpp_contar_notas_pendientes($clase_id, $user_id, null, $alumnos);
+    } else {
+        foreach ((array) $actividades_raw as $actividad) {
+            if (cpp_pendientes_es_futura($actividad['fecha_actividad'], $hoy_pendientes)) {
+                $actividades_futuras[$actividad['id']] = true;
+                continue;
+            }
+            foreach ((array) $alumnos as $alumno) {
+                $nota = isset($calificaciones_raw[$alumno['id']][$actividad['id']]) ? $calificaciones_raw[$alumno['id']][$actividad['id']] : null;
+                if (cpp_pendientes_nota_vacia($nota)) { $total_pendientes++; }
+            }
+        }
+    }
+
     $clase_color_actual = isset($clase_db['color']) && !empty($clase_db['color']) ? $clase_db['color'] : '#2962FF';
     $texto_color_barra_fija = cpp_get_contrasting_text_color($clase_color_actual);
     $soft_class_color = cpp_lighten_hex_color($clase_color_actual, 0.92);
@@ -156,9 +175,6 @@ function cpp_ajax_cargar_cuaderno_clase() {
                                     <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="currentColor"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
                                 </button>
                                 <?php if ($evaluacion_activa_id !== 'final'): ?>
-                                <button class="cpp-btn-icon" id="cpp-a1-pending-grades-btn" title="Buscador de Notas Pendientes">
-                                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="currentColor"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14zM7 7h5v2H7V7zm0 3h5v2H7v-2z"/></svg>
-                                </button>
                                 <button class="cpp-btn-icon cpp-btn-icon-primary" id="cpp-a1-add-activity-btn" title="Añadir Actividad">
                                     <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="currentColor"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
                                 </button>
@@ -166,6 +182,19 @@ function cpp_ajax_cargar_cuaderno_clase() {
                                 <?php if ($evaluacion_activa_id === 'final'): ?>
                                 <button class="cpp-btn-icon" id="cpp-manage-final-grade-evals-btn" data-clase-id="<?php echo esc_attr($clase_id); ?>" title="Configurar Evaluaciones para la Media">
                                     <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="currentColor"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg>
+                                </button>
+                                <?php endif; ?>
+                            </div>
+                            <div class="cpp-a1-row cpp-a1-row-pendientes">
+                                <button type="button" class="cpp-btn-pendientes<?php echo $total_pendientes === 0 ? ' is-completo' : ''; ?>" id="cpp-a1-pending-grades-btn" data-total="<?php echo esc_attr($total_pendientes); ?>" title="<?php echo $evaluacion_activa_id === 'final' ? 'Ver las notas que faltan en todas las evaluaciones' : 'Ver las notas que faltan en esta evaluación'; ?>">
+                                    <span class="dashicons dashicons-list-view" aria-hidden="true"></span>
+                                    <span class="cpp-btn-pendientes-texto">Pendientes</span>
+                                    <span class="cpp-btn-pendientes-badge" aria-label="<?php echo esc_attr($total_pendientes . ' notas pendientes'); ?>"><?php echo $total_pendientes === 0 ? '✓' : esc_html($total_pendientes); ?></span>
+                                </button>
+                                <?php if ($evaluacion_activa_id !== 'final' && !empty($actividades_raw)): ?>
+                                <button type="button" class="cpp-btn-huecos" id="cpp-a1-huecos-btn" aria-pressed="false" title="Resaltar en amarillo las celdas vacías y filtrar por alumno">
+                                    <span class="dashicons dashicons-search" aria-hidden="true"></span>
+                                    <span>Huecos</span>
                                 </button>
                                 <?php endif; ?>
                             </div>
@@ -192,7 +221,8 @@ function cpp_ajax_cargar_cuaderno_clase() {
 
                             $contrasting_text_color = cpp_get_contrasting_text_color($header_bg_color);
                         ?>
-                            <th class="cpp-cuaderno-th-actividad" style="background-color: <?php echo esc_attr($header_bg_color); ?>; color: <?php echo esc_attr($contrasting_text_color); ?>;">
+                            <?php $es_futura = isset($actividades_futuras[$actividad['id']]); ?>
+                            <th class="cpp-cuaderno-th-actividad<?php echo $es_futura ? ' cpp-actividad-futura' : ''; ?>" data-actividad-id="<?php echo esc_attr($actividad['id']); ?>"<?php echo $es_futura ? ' data-futura="1"' : ''; ?> style="background-color: <?php echo esc_attr($header_bg_color); ?>; color: <?php echo esc_attr($contrasting_text_color); ?>;">
                                 <div class="cpp-editable-activity-name"
                                         data-actividad-id="<?php echo esc_attr($actividad['id']); ?>"
                                         data-nombre-actividad="<?php echo esc_attr($actividad['nombre_actividad']); ?>"
@@ -257,7 +287,7 @@ function cpp_ajax_cargar_cuaderno_clase() {
                             <?php else: foreach ($actividades_raw as $actividad):
                                     $nota_alumno_actividad_raw = isset($calificaciones_raw[$alumno['id']][$actividad['id']]) ? $calificaciones_raw[$alumno['id']][$actividad['id']] : '';
                                     $nota_alumno_actividad_display = cpp_formatear_nota_display($nota_alumno_actividad_raw);
-                                    ?><td class="cpp-cuaderno-td-nota" data-actividad-id="<?php echo esc_attr($actividad['id']); ?>"><input type="text" class="cpp-input-nota" value="<?php echo esc_attr($nota_alumno_actividad_display); ?>" data-alumno-id="<?php echo esc_attr($alumno['id']); ?>" data-actividad-id="<?php echo esc_attr($actividad['id']); ?>" data-nota-maxima="<?php echo esc_attr($actividad['nota_maxima']); ?>" placeholder="-"><span class="cpp-nota-validation-message cpp-error-message" style="display:none;"></span></td><?php endforeach; ?>
+                                    ?><td class="cpp-cuaderno-td-nota" data-actividad-id="<?php echo esc_attr($actividad['id']); ?>"<?php echo isset($actividades_futuras[$actividad['id']]) ? ' data-futura="1"' : ''; ?>><input type="text" class="cpp-input-nota" value="<?php echo esc_attr($nota_alumno_actividad_display); ?>" data-alumno-id="<?php echo esc_attr($alumno['id']); ?>" data-actividad-id="<?php echo esc_attr($actividad['id']); ?>" data-nota-maxima="<?php echo esc_attr($actividad['nota_maxima']); ?>" placeholder="-"><span class="cpp-nota-validation-message cpp-error-message" style="display:none;"></span></td><?php endforeach; ?>
                             <?php endif; ?><td class="cpp-cuaderno-td-final" id="cpp-nota-final-alumno-<?php echo esc_attr($alumno['id']); ?>" <?php echo $data_attributes; ?>>
                                 <?php echo $nota_final_display; ?>
                                 <?php if ($is_incomplete): ?>
@@ -282,6 +312,7 @@ function cpp_ajax_cargar_cuaderno_clase() {
         'nota_aprobado' => floatval($clase_db['nota_aprobado']),
         'sort_order' => $sort_order,
         'has_students' => !empty($alumnos),
+        'total_pendientes' => $total_pendientes,
         'debug' => [
             'db_save_status' => $db_save_status,
             'db_current_sort' => isset($clase_db['orden_alumnos_predeterminado']) ? $clase_db['orden_alumnos_predeterminado'] : 'undefined',
@@ -473,7 +504,7 @@ function cpp_ajax_guardar_calificacion_alumno() {
     $actividad_id = isset($_POST['actividad_id']) ? intval($_POST['actividad_id']) : 0;
     $nota_str = isset($_POST['nota']) ? trim($_POST['nota']) : null;
     $evaluacion_id = isset($_POST['evaluacion_id']) ? intval($_POST['evaluacion_id']) : null;
-    if (empty($alumno_id) || empty($actividad_id) || empty($evaluacion_id)) { wp_send_json_error(['data' => ['message' => 'Faltan IDs de alumno, actividad o evaluación.']]); return; }
+    if (empty($alumno_id) || empty($actividad_id)) { wp_send_json_error(['data' => ['message' => 'Faltan IDs de alumno o actividad.']]); return; }
 
     // La validación ahora se hará en la función de guardado para permitir texto libre.
     $nota_a_guardar = ($nota_str !== '' && $nota_str !== null) ? $nota_str : null;
@@ -481,9 +512,12 @@ function cpp_ajax_guardar_calificacion_alumno() {
     $resultado_guardado = cpp_guardar_o_actualizar_calificacion($alumno_id, $actividad_id, $nota_a_guardar, $user_id);
     if ($resultado_guardado === false) { wp_send_json_error(['data' => ['message' => 'Error al guardar la calificación. Verifique que la nota no excede la máxima.']]); return; }
     global $wpdb;
-    $clase_info = $wpdb->get_row($wpdb->prepare("SELECT act.clase_id, c.base_nota_final FROM {$wpdb->prefix}cpp_actividades_evaluables act JOIN {$wpdb->prefix}cpp_clases c ON act.clase_id = c.id WHERE act.id = %d AND act.user_id = %d", $actividad_id, $user_id ));
+    $clase_info = $wpdb->get_row($wpdb->prepare("SELECT act.clase_id, act.evaluacion_id, c.base_nota_final FROM {$wpdb->prefix}cpp_actividades_evaluables act JOIN {$wpdb->prefix}cpp_clases c ON act.clase_id = c.id WHERE act.id = %d AND act.user_id = %d", $actividad_id, $user_id ));
     if (!$clase_info) { wp_send_json_error(['data' => ['message' => 'Error al obtener datos de la clase para recalcular.']]); return; }
     $clase_id = $clase_info->clase_id;
+    // La nota final se recalcula siempre en la evaluación a la que pertenece la actividad
+    // (por ejemplo, al rellenar huecos de otra evaluación desde "Notas pendientes").
+    $evaluacion_id = intval($clase_info->evaluacion_id);
     $base_nota_final_clase = floatval($clase_info->base_nota_final);
     if ($base_nota_final_clase <= 0) { $base_nota_final_clase = 100.00; }
 
@@ -506,75 +540,62 @@ function cpp_ajax_guardar_calificacion_alumno() {
 }
 
 add_action('wp_ajax_cpp_get_pending_grades', 'cpp_ajax_get_pending_grades');
+/**
+ * Notas pendientes de una clase.
+ * POST: clase_id, evaluacion_id (id o 'final'), alcance ('evaluacion' | 'todas').
+ * En la Evaluación Final siempre se revisan todas las evaluaciones.
+ */
 function cpp_ajax_get_pending_grades() {
     check_ajax_referer('cpp_frontend_nonce', 'nonce');
     if (!is_user_logged_in()) { wp_send_json_error(['message' => 'Usuario no autenticado.']); return; }
 
     $user_id = get_current_user_id();
     $clase_id = isset($_POST['clase_id']) ? intval($_POST['clase_id']) : 0;
-    $evaluacion_id = isset($_POST['evaluacion_id']) ? sanitize_text_field($_POST['evaluacion_id']) : '';
+    $evaluacion_id = isset($_POST['evaluacion_id']) ? sanitize_text_field(wp_unslash($_POST['evaluacion_id'])) : '';
+    $alcance = (isset($_POST['alcance']) && $_POST['alcance'] === 'todas') ? 'todas' : 'evaluacion';
 
-    if (empty($clase_id) || empty($evaluacion_id)) {
-        wp_send_json_error(['message' => 'Faltan datos de clase o evaluación.']);
+    if (empty($clase_id)) {
+        wp_send_json_error(['message' => 'Faltan datos de clase.']);
+        return;
+    }
+    $clase_db = cpp_obtener_clase_completa_por_id($clase_id, $user_id);
+    if (!$clase_db) {
+        wp_send_json_error(['message' => 'Clase no encontrada o no tienes permiso.']);
         return;
     }
 
-    if ($evaluacion_id === 'final') {
-        wp_send_json_error(['message' => 'El buscador de notas pendientes no está disponible en la Evaluación Final.']);
+    $evaluaciones_clase = (array) cpp_obtener_evaluaciones_por_clase($clase_id, $user_id);
+    $ids_clase = array_map('intval', wp_list_pluck($evaluaciones_clase, 'id'));
+
+    if ($evaluacion_id === 'final' || empty($evaluacion_id)) {
+        $alcance = 'todas';
+    } elseif (!in_array(intval($evaluacion_id), $ids_clase, true)) {
+        wp_send_json_error(['message' => 'Evaluación no válida.']);
         return;
     }
 
-    // 1. Obtener alumnos y actividades
-    $alumnos = cpp_obtener_alumnos_clase($clase_id, $user_id, '', 'apellidos', true);
-    $actividades = cpp_obtener_actividades_por_clase($clase_id, $user_id, $evaluacion_id);
-    $calificaciones = cpp_obtener_calificaciones_cuaderno($clase_id, $user_id, $evaluacion_id);
+    $ids = ($alcance === 'todas') ? $ids_clase : [intval($evaluacion_id)];
+    $datos = cpp_obtener_notas_pendientes($clase_id, $user_id, $ids);
 
-    if (empty($alumnos) || empty($actividades)) {
-        wp_send_json_success(['students' => []]);
-        return;
-    }
-
-    $pending_data = [];
-
-    foreach ($alumnos as $alumno) {
-        $alumno_id = $alumno['id'];
-        $alumno_pending_activities = [];
-
-        foreach ($actividades as $actividad) {
-            $actividad_id = $actividad['id'];
-            $nota = isset($calificaciones[$alumno_id][$actividad_id]) ? $calificaciones[$alumno_id][$actividad_id] : '';
-
-            if ($nota === '' || $nota === null) {
-                $alumno_pending_activities[] = [
-                    'id' => $actividad['id'],
-                    'nombre' => $actividad['nombre_actividad'],
-                    'nota_maxima' => $actividad['nota_maxima'],
-                    'fecha' => $actividad['fecha_actividad'] ? date('d/m/Y', strtotime($actividad['fecha_actividad'])) : ''
-                ];
-            }
+    // Nota actual de cada alumno con huecos (solo tiene sentido dentro de una evaluación)
+    if ($alcance === 'evaluacion') {
+        $base = isset($clase_db['base_nota_final']) ? floatval($clase_db['base_nota_final']) : 100.00;
+        if ($base <= 0) { $base = 100.00; }
+        foreach ($datos['alumnos'] as &$alumno) {
+            if (empty($alumno['pendientes']) && empty($alumno['proximas'])) { continue; }
+            $calculo = cpp_calcular_nota_final_alumno($alumno['id'], $clase_id, $user_id, intval($evaluacion_id));
+            $nota = ($calculo['nota'] / 100) * $base;
+            $decimales = ($base == floor($base) && $nota == floor($nota)) ? 0 : 2;
+            $alumno['nota_actual'] = cpp_formatear_nota_display($nota, $decimales);
         }
-
-        if (!empty($alumno_pending_activities)) {
-            // Calcular nota final actual para mostrarla en el modal
-            $clase_db = cpp_obtener_clase_completa_por_id($clase_id, $user_id);
-            $base_nota_final_clase = isset($clase_db['base_nota_final']) ? floatval($clase_db['base_nota_final']) : 100.00;
-            $calculo_result = cpp_calcular_nota_final_alumno($alumno_id, $clase_id, $user_id, $evaluacion_id);
-            $nota_reescalada = ($calculo_result['nota'] / 100) * $base_nota_final_clase;
-            $decimales = ($base_nota_final_clase == floor($base_nota_final_clase) && $nota_reescalada == floor($nota_reescalada)) ? 0 : 2;
-
-            $pending_data[] = [
-                'id' => $alumno_id,
-                'nombre' => $alumno['nombre'],
-                'apellidos' => $alumno['apellidos'],
-                'avatar' => cpp_get_avatar_url($alumno),
-                'pending_count' => count($alumno_pending_activities),
-                'activities' => $alumno_pending_activities,
-                'current_final_grade' => cpp_formatear_nota_display($nota_reescalada, $decimales)
-            ];
-        }
+        unset($alumno);
     }
 
-    wp_send_json_success(['students' => $pending_data]);
+    $datos['alcance'] = $alcance;
+    $datos['hay_varias_evaluaciones'] = count($ids_clase) > 1;
+    $datos['evaluacion_actual'] = $evaluacion_id;
+
+    wp_send_json_success($datos);
 }
 
 add_action('wp_ajax_cpp_get_symbol_legends', 'cpp_ajax_get_symbol_legends');
@@ -718,6 +739,14 @@ function cpp_ajax_cargar_vista_final() {
                                     <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="currentColor"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg>
                                 </button>
                             </div>
+                            <?php $total_pendientes_final = cpp_contar_notas_pendientes($clase_id, $user_id, null, $alumnos); ?>
+                            <div class="cpp-a1-row cpp-a1-row-pendientes">
+                                <button type="button" class="cpp-btn-pendientes<?php echo $total_pendientes_final === 0 ? ' is-completo' : ''; ?>" id="cpp-a1-pending-grades-btn" data-total="<?php echo esc_attr($total_pendientes_final); ?>" title="Ver las notas que faltan en todas las evaluaciones">
+                                    <span class="dashicons dashicons-list-view" aria-hidden="true"></span>
+                                    <span class="cpp-btn-pendientes-texto">Pendientes</span>
+                                    <span class="cpp-btn-pendientes-badge" aria-label="<?php echo esc_attr($total_pendientes_final . ' notas pendientes'); ?>"><?php echo $total_pendientes_final === 0 ? '✓' : esc_html($total_pendientes_final); ?></span>
+                                </button>
+                            </div>
                         </div>
                     </th>
                     <?php foreach ($evaluaciones_a_mostrar as $evaluacion): ?>
@@ -796,6 +825,7 @@ function cpp_ajax_cargar_vista_final() {
         'base_nota_final' => $base_nota_final_clase,
         'nota_aprobado' => floatval($clase_db_arr['nota_aprobado']),
         'has_students' => !empty($alumnos),
+        'total_pendientes' => $total_pendientes_final,
         'debug' => [
             'db_save_status' => $db_save_status,
             'db_current_sort' => isset($clase_db_arr['orden_alumnos_predeterminado']) ? $clase_db_arr['orden_alumnos_predeterminado'] : 'undefined',

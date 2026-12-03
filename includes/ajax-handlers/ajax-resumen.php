@@ -184,6 +184,17 @@ function cpp_ajax_get_resumen_data() {
         }
 
         $alumnos = cpp_obtener_alumnos_clase($clase_id, $user_id, '', 'apellidos', true);
+
+        // Notas pendientes (huecos sin contar actividades con fecha futura) de lo que se está viendo
+        if ($modo === 'evaluacion') {
+            $evals_pendientes = [$evaluacion_objetivo];
+        } elseif ($modo === 'final') {
+            $evals_pendientes = cpp_get_evaluaciones_para_media($clase_id, $user_id);
+        } else {
+            $evals_pendientes = array_keys($nombres_eval);
+        }
+        $pendientes_clase = empty($evals_pendientes) ? 0 : cpp_contar_notas_pendientes($clase_id, $user_id, $evals_pendientes, $alumnos);
+
         $fila = [
             'id' => $clase_id,
             'nombre' => $clase['nombre'],
@@ -200,6 +211,8 @@ function cpp_ajax_get_resumen_data() {
             'media' => null,
             'tasaAprobados' => null,
             'actividadesEvaluadas' => $actividades_evaluadas,
+            'pendientes' => $pendientes_clase,
+            'evaluacionId' => $modo === 'evaluacion' ? intval($evaluacion_objetivo) : null,
             'distribucion' => $tramos_vacios,
         ];
         $suma_clase = 0.0;

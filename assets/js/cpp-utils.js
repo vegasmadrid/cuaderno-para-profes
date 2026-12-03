@@ -139,7 +139,7 @@ cpp.utils = {
         jQuery('body').append($toast);
         setTimeout(() => {
             $toast.fadeOut(500, function() {
-                $(this).remove();
+                jQuery(this).remove();
             });
         }, 3000);
     }

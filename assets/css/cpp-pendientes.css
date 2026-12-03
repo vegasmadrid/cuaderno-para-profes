@@ -1,0 +1,230 @@
+/* assets/css/cpp-pendientes.css — Notas pendientes y "modo huecos" del cuaderno */
+
+/* --- Botones de la celda A1 --- */
+.cpp-a1-row-pendientes { gap: 6px; }
+html body .cpp-cuaderno-th-alumno .cpp-btn-pendientes,
+html body .cpp-cuaderno-th-alumno .cpp-btn-huecos {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 34px;
+    padding: 0 10px;
+    border-radius: 8px;
+    border: 1px solid #f9c9c4;
+    background: #fdecea;
+    color: #b3261e;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color .15s, border-color .15s;
+}
+html body .cpp-cuaderno-th-alumno .cpp-btn-pendientes { flex: 1 1 auto; }
+html body .cpp-cuaderno-th-alumno .cpp-btn-huecos {
+    flex: 0 0 auto;
+    border-color: #dadce0;
+    background: #f8f9fa;
+    color: #5f6368;
+}
+html body .cpp-cuaderno-th-alumno .cpp-btn-pendientes:hover { background: #fad2cf; }
+html body .cpp-cuaderno-th-alumno .cpp-btn-huecos:hover { background: #fff4c2; border-color: #f2d36b; color: #6b4f00; }
+html body .cpp-cuaderno-th-alumno .cpp-btn-huecos.active {
+    background: #fde68a;
+    border-color: #e0b400;
+    color: #5c4300;
+}
+html body .cpp-cuaderno-th-alumno .cpp-btn-pendientes .dashicons,
+html body .cpp-cuaderno-th-alumno .cpp-btn-huecos .dashicons { font-size: 16px; width: 16px; height: 16px; }
+.cpp-btn-pendientes-badge {
+    min-width: 20px;
+    padding: 2px 6px;
+    border-radius: 10px;
+    background: #d93025;
+    color: #fff;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+html body .cpp-cuaderno-th-alumno .cpp-btn-pendientes.is-completo {
+    border-color: #ceead6;
+    background: #e6f4ea;
+    color: #137333;
+}
+.cpp-btn-pendientes.is-completo .cpp-btn-pendientes-badge { background: #34a853; }
+html body .cpp-cuaderno-th-alumno .cpp-btn-pendientes:focus-visible,
+html body .cpp-cuaderno-th-alumno .cpp-btn-huecos:focus-visible { outline: 2px solid #1a73e8; outline-offset: 2px; }
+
+/* --- Modo huecos en la tabla --- */
+.cpp-huecos-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    padding: 10px 14px;
+    margin: 0 0 8px;
+    background: #fffbea;
+    border: 1px solid #f2d36b;
+    border-radius: 10px;
+    font-size: 14px;
+    color: #3c4043;
+}
+.cpp-huecos-titulo { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; color: #6b4f00; }
+.cpp-huecos-resumen { color: #3c4043; }
+.cpp-huecos-control { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; }
+.cpp-huecos-control > span { color: #5f6368; }
+html body .cpp-huecos-bar select {
+    height: 34px;
+    max-width: 260px;
+    padding: 0 8px;
+    border: 1px solid #cfd4da;
+    border-radius: 8px;
+    background: #fff;
+    font-size: 14px;
+}
+.cpp-huecos-check input { margin: 0; }
+html body .cpp-huecos-bar .cpp-huecos-btn { height: 34px; padding: 0 12px; font-size: 14px; }
+.cpp-huecos-ayuda { flex-basis: 100%; font-size: 12px; color: #70757a; }
+.cpp-huecos-bar kbd, .cpp-pending-activities-wrapper kbd {
+    padding: 0 5px;
+    border: 1px solid #cfd4da;
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background: #fff;
+    font-family: inherit;
+    font-size: .92em;
+}
+
+html body .cpp-cuaderno-tabla.cpp-modo-huecos tbody td.cpp-td-hueco {
+    background-color: #fff4c2;
+    box-shadow: inset 0 0 0 1px #f2d36b;
+}
+html body .cpp-cuaderno-tabla.cpp-modo-huecos tbody td.cpp-td-hueco .cpp-input-nota::placeholder { color: #b08900; }
+html body .cpp-cuaderno-tabla.cpp-modo-huecos tbody td.cpp-cuaderno-td-nota[data-futura] {
+    background-image: repeating-linear-gradient(135deg, rgba(0,0,0,.035) 0 6px, transparent 6px 12px);
+}
+html body .cpp-cuaderno-tabla .cpp-huecos-oculta { display: none; }
+
+.cpp-huecos-fila-badge {
+    flex-shrink: 0;
+    min-width: 22px;
+    padding: 1px 7px;
+    border-radius: 10px;
+    background: #fde68a;
+    color: #5c4300;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+.cpp-huecos-fila-badge.is-cero { display: none; }
+.cpp-huecos-col-badge {
+    display: inline-block;
+    margin-top: 4px;
+    padding: 1px 8px;
+    border-radius: 10px;
+    background: #fde68a;
+    color: #5c4300;
+    font-size: 11px;
+    font-weight: 600;
+}
+.cpp-huecos-col-badge.is-cero { background: #e6f4ea; color: #137333; }
+.cpp-huecos-col-badge.is-futura { background: #eceff1; color: #5f6368; }
+
+/* --- Ventana "Notas pendientes" --- */
+.cpp-pend-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+.cpp-pend-tabs { display: inline-flex; padding: 3px; border-radius: 10px; background: #f1f3f4; }
+html body .cpp-pend-tabs .cpp-pend-tab {
+    padding: 6px 14px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #5f6368;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+}
+html body .cpp-pend-tabs .cpp-pend-tab.is-active { background: #fff; color: #1a73e8; box-shadow: 0 1px 2px rgba(60,64,67,.2); }
+.cpp-pend-tab:focus-visible { outline: 2px solid #1a73e8; outline-offset: 1px; }
+.cpp-pend-alcance { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; color: #5f6368; }
+html body .cpp-pend-alcance select { height: 34px; padding: 0 8px; border: 1px solid #cfd4da; border-radius: 8px; background: #fff; font-size: 14px; }
+.cpp-pend-alcance-texto { font-size: 13px; color: #5f6368; }
+
+.cpp-pend-resumen { margin: 0 0 10px; font-size: 14px; color: #3c4043; }
+.cpp-pend-nota-futuras { display: block; margin-top: 2px; font-size: 13px; color: #70757a; }
+.cpp-pend-item:focus-visible { outline: 2px solid #1a73e8; outline-offset: -2px; }
+.cpp-pend-item-meta { display: inline-flex; align-items: center; gap: 8px; }
+.cpp-pend-proximas-count { font-size: 12px; color: #70757a; }
+.cpp-pend-actividad-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+.cpp-pend-proximas { margin-top: 14px; font-size: 14px; }
+.cpp-pend-proximas > summary { cursor: pointer; color: #5f6368; padding: 6px 0; }
+.cpp-pend-proximas[open] > summary { margin-bottom: 8px; }
+
+.cpp-pend-grupo { margin: 14px 0 8px; font-size: 13px; font-weight: 600; color: #5f6368; text-transform: uppercase; letter-spacing: .03em; }
+.cpp-pend-ok { color: #137333; font-weight: 500; }
+html body .cpp-pending-activities-wrapper .cpp-pend-ver-tabla {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 14px;
+}
+
+.cpp-pending-activity-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+html body .cpp-pending-activity-input-wrapper .cpp-pending-input {
+    height: 40px;
+    padding: 0 6px;
+    border: 2px solid #1a73e8;
+    border-radius: 8px;
+    background: #fff;
+    box-sizing: border-box;
+}
+html body .cpp-pending-activity-input-wrapper .cpp-pending-input.cpp-nota-error { border-color: #d93025; }
+.cpp-pend-error { display: block; margin-top: 3px; font-size: 11px; line-height: 1.2; text-align: center; color: #d93025; }
+.cpp-pend-error:empty { display: none; }
+
+html body #cpp-pending-direct-absence-btn { margin-top: 5px; color: #d32f2f; }
+.cpp-pending-empty .dashicons { font-size: 48px; width: 48px; height: 48px; color: #34a853; }
+.cpp-pending-success-msg .dashicons { font-size: 32px; width: 32px; height: 32px; color: #34a853; }
+.cpp-pending-activities-wrapper > .cpp-pending-success-msg { padding: 16px 12px; margin-bottom: 8px; }
+
+@media (max-width: 640px) {
+    .cpp-huecos-bar { gap: 8px; }
+    .cpp-huecos-control, html body .cpp-huecos-bar select { width: 100%; max-width: none; }
+    .cpp-pending-activity-row { gap: 10px; }
+    .cpp-pending-student-header { flex-direction: column; gap: 10px; }
+}
+
+/* --- Ficha del alumno: notas pendientes --- */
+.cpp-ficha-pendientes-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.cpp-ficha-pendientes-grupo { margin: 10px 0 6px; font-size: 14px; font-weight: 600; color: #3c4043; }
+html body .cpp-ficha-pendiente-btn {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    padding: 8px 12px;
+    border: 1px solid #f2d36b;
+    border-radius: 8px;
+    background: #fffbea;
+    color: inherit;
+    font: inherit;
+    font-size: 14px;
+    text-align: left;
+    cursor: pointer;
+}
+html body .cpp-ficha-pendiente-btn:hover { background: #fff4c2; }
+.cpp-ficha-pendiente-btn small { color: #70757a; white-space: nowrap; }
+.cpp-ficha-pendientes-ok { color: #137333; font-weight: 500; margin: 0; }
+html body .cpp-calificaciones-table td.cpp-calificacion-editable.is-pendiente span { color: #b08900; font-weight: 600; }
+html body .cpp-calificaciones-table tr.is-pendiente-resaltado td { box-shadow: inset 0 0 0 2px #e0b400; }

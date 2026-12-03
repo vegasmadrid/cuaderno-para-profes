@@ -107,13 +107,28 @@
                 $content.stop(true, true).slideToggle('fast');
                 $header.toggleClass('active');
             });
+            $document.on('click', '.cpp-ficha-pendiente-btn', function() {
+                const $btn = $(this);
+                const $claseItem = $(`.cpp-calificaciones-accordion > .cpp-accordion-item[data-clase-id="${$btn.data('clase-id')}"]`);
+                const $evalContent = $claseItem.find(`.cpp-accordion-content[data-evaluacion-id="${$btn.data('evaluacion-id')}"]`);
+                const $td = $evalContent.find(`.cpp-calificacion-editable[data-actividad-id="${$btn.data('actividad-id')}"]`);
+                if (!$td.length) return;
+                [$claseItem.children('.cpp-accordion-content'), $evalContent].forEach(($c) => {
+                    if (!$c.is(':visible')) { $c.show(); $c.prev('.cpp-accordion-header').addClass('active'); }
+                });
+                const $tr = $td.closest('tr');
+                $('.cpp-calificaciones-table tr.is-pendiente-resaltado').removeClass('is-pendiente-resaltado');
+                $tr.addClass('is-pendiente-resaltado');
+                $tr[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
+                $td.find('span').trigger('click');
+            });
             $document.on('click', '.cpp-calificacion-editable span', function() {
                 const $span = $(this);
                 const $td = $span.parent();
                 if ($td.find('input').length > 0) return; // Ya está en modo edición
 
-                const currentValue = $span.text();
-                const $input = $('<input type="text">').val(currentValue);
+                const currentValue = $span.text().trim() === '-' ? '' : $span.text().trim();
+                const $input = $('<input type="text">').val(currentValue).data('original-value', currentValue);
                 $span.hide();
                 $td.append($input);
                 $input.focus().select();
@@ -123,13 +138,17 @@
                 const $input = $(this);
                 const $td = $input.parent();
                 const $span = $td.find('span');
-                const newValue = $input.val();
+                const newValue = $input.val().trim();
+                const originalValue = $input.data('original-value') || '';
                 const actividadId = $td.data('actividad-id');
                 const alumnoId = $td.data('alumno-id');
                 const evaluacionId = $td.closest('.cpp-accordion-content').data('evaluacion-id');
 
-                $span.text(newValue).show();
+                $span.text(newValue === '' ? '-' : newValue).show();
                 $input.remove();
+                if (newValue === originalValue) {
+                    return; // Sin cambios: no guardar (evita guardar "-" en una nota vacía)
+                }
 
                 // Guardar la nota
                 $.ajax({
@@ -146,15 +165,28 @@
                     success: function(response) {
                         if (response.success) {
                             cpp.utils.showToast('Nota guardada');
-                            // Podríamos actualizar la nota final si la tuviéramos a mano
+                            if (newValue !== '') {
+                                $td.removeClass('is-pendiente').find('span').removeAttr('title');
+                                const $item = $(`.cpp-ficha-pendiente-btn[data-actividad-id="${actividadId}"]`).closest('li');
+                                if ($item.length) {
+                                    const $lista = $item.closest('.cpp-ficha-pendientes-lista');
+                                    $item.remove();
+                                    if (!$lista.children().length) { $lista.prev('.cpp-ficha-pendientes-grupo').remove(); $lista.remove(); }
+                                    const quedan = $('.cpp-ficha-pendiente-btn').length;
+                                    $('.cpp-ficha-pendientes-total').text(quedan).prop('hidden', quedan === 0);
+                                    if (!quedan) {
+                                        $('#cpp-ficha-pendientes').find('.cpp-pending-subtitle').replaceWith('<p class="cpp-ficha-pendientes-ok">No le falta ninguna nota.</p>');
+                                    }
+                                }
+                            }
                         } else {
                             cpp.utils.showToast('Error al guardar', 'error');
-                            $span.text($input.data('original-value')); // Revertir
+                            $span.text(originalValue === '' ? '-' : originalValue); // Revertir
                         }
                     },
                     error: function() {
                         cpp.utils.showToast('Error de conexión', 'error');
-                        $span.text($input.data('original-value')); // Revertir
+                        $span.text(originalValue === '' ? '-' : originalValue); // Revertir
                     }
                 });
             });
@@ -408,6 +440,41 @@
                     <!-- Los rankings y gráficos se insertarán aquí -->
                 </div>`;
 
+            // Notas pendientes: actividades sin nada escrito cuya fecha no es futura.
+            const hoy = (!isNew && data.hoy) ? data.hoy : '';
+            const esPendiente = (act) => {
+                const vacia = act.calificacion === null || act.calificacion === undefined || String(act.calificacion).trim() === '';
+                const fecha = act.fecha_actividad ? String(act.fecha_actividad).substring(0, 10) : '';
+                return vacia && !(hoy && fecha && fecha > hoy);
+            };
+            let pendientesHtml = '';
+            if (!isNew && data.calificaciones_agrupadas.length > 0) {
+                let total = 0;
+                let grupos = '';
+                data.calificaciones_agrupadas.forEach(clase => {
+                    let items = '';
+                    clase.evaluaciones.forEach(evaluacion => {
+                        evaluacion.actividades.filter(esPendiente).forEach(act => {
+                            total++;
+                            const fecha = act.fecha_actividad ? new Date(String(act.fecha_actividad).substring(0, 10) + 'T00:00:00').toLocaleDateString('es-ES') : 'Sin fecha';
+                            items += `<li><button type="button" class="cpp-ficha-pendiente-btn" data-clase-id="${clase.clase_id}" data-evaluacion-id="${evaluacion.evaluacion_id}" data-actividad-id="${act.id}">
+                                <span>${cpp.escapeHtml(act.nombre_actividad)}</span>
+                                <small>${cpp.escapeHtml(evaluacion.evaluacion_nombre)} · ${fecha}</small>
+                            </button></li>`;
+                        });
+                    });
+                    if (items) {
+                        grupos += `<h4 class="cpp-ficha-pendientes-grupo">${cpp.escapeHtml(clase.clase_nombre)}</h4><ul class="cpp-ficha-pendientes-lista">${items}</ul>`;
+                    }
+                });
+                pendientesHtml = `<div class="cpp-ficha-section cpp-ficha-pendientes" id="cpp-ficha-pendientes">
+                    <h3>Notas pendientes <span class="cpp-pending-count-badge cpp-ficha-pendientes-total"${total ? '' : ' hidden'}>${total}</span></h3>
+                    ${total
+                        ? `<p class="cpp-pending-subtitle">Pulsa una actividad para escribir la nota. Las actividades con fecha futura no aparecen.</p>${grupos}`
+                        : '<p class="cpp-ficha-pendientes-ok">No le falta ninguna nota.</p>'}
+                </div>`;
+            }
+
             let calificacionesHtml = '';
             if (!isNew && data.calificaciones_agrupadas.length > 0) {
                 calificacionesHtml = '<div class="cpp-ficha-section"><h3>Calificaciones</h3><div class="cpp-calificaciones-accordion">';
@@ -416,7 +483,7 @@
                     const notaFinalClase = clase.nota_final_clase && clase.nota_final_clase.nota !== undefined ?
                         `<span class="nota-final-pill">${parseFloat(clase.nota_final_clase.nota).toFixed(2)}%</span>` : '';
 
-                    calificacionesHtml += `<div class="cpp-accordion-item">
+                    calificacionesHtml += `<div class="cpp-accordion-item" data-clase-id="${clase.clase_id}">
                         <button class="cpp-accordion-header">${cpp.escapeHtml(clase.clase_nombre)} ${notaFinalClase}</button>
                         <div class="cpp-accordion-content">`;
 
@@ -436,10 +503,11 @@
                             evaluacion.actividades.forEach(actividad => {
                                 const calificacion = actividad.calificacion || '-';
                                 const colorCategoria = actividad.categoria_color || 'transparent';
+                                const pendiente = esPendiente(actividad);
                                 calificacionesHtml += `<tr style="background-color: ${colorCategoria};">
                                     <td>${cpp.escapeHtml(actividad.nombre_actividad)}</td>
-                                    <td class="cpp-calificacion-editable" data-actividad-id="${actividad.id}" data-alumno-id="${alumno.id}">
-                                        <span>${calificacion}</span>
+                                    <td class="cpp-calificacion-editable${pendiente ? ' is-pendiente' : ''}" data-actividad-id="${actividad.id}" data-alumno-id="${alumno.id}">
+                                        <span${pendiente ? ' title="Nota pendiente"' : ''}>${cpp.escapeHtml(calificacion)}</span>
                                     </td>
                                 </tr>`;
                             });
@@ -557,6 +625,7 @@
                     ${personalDataHtml}
                     ${clasesHtml}
                     ${visualDataHtml}
+                    ${pendientesHtml}
                     ${calificacionesHtml}
                     ${asistenciaGlobalHtml}
                     ${notasHtml}

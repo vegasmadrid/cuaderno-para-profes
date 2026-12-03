@@ -113,6 +113,23 @@
 .cpp-resumen-bar { height: 4px; margin-top: 6px; background: #eceff1; border-radius: 2px; overflow: hidden; min-width: 80px; }
 .cpp-resumen-bar > span { display: block; height: 100%; background: var(--cpp-res-ok); }
 
+html body .cpp-resumen-table .cpp-resumen-pendientes-btn {
+    min-width: 34px;
+    padding: 2px 10px;
+    border: 1px solid #f9c9c4;
+    border-radius: 12px;
+    background: #fdecea;
+    color: #b3261e;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+}
+html body .cpp-resumen-table .cpp-resumen-pendientes-btn:hover { background: #fad2cf; }
+.cpp-resumen-pendientes-btn:focus-visible { outline: 2px solid var(--cpp-res-accent); outline-offset: 1px; }
+.cpp-resumen-pendientes-ok { color: var(--cpp-res-ok); font-weight: 600; }
+
 /* --- Alumnos en riesgo --- */
 .cpp-resumen-riesgo { display: flex; flex-direction: column; gap: 16px; max-height: 520px; overflow-y: auto; padding-right: 4px; }
 .cpp-resumen-riesgo-grupo h4 { margin: 0 0 6px; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 4px; }

@@ -11,6 +11,7 @@
  *   - inicia sesión y abre la página del cuaderno,
  *   - abre cada pestaña y comprueba que no hay errores de JavaScript,
  *   - comprueba que el Resumen se puede desplazar hasta abajo,
+ *   - abre la ventana de notas pendientes,
  *   - comprueba que los modales se cierran con Escape.
  */
 const { chromium } = require('playwright');
@@ -72,6 +73,18 @@ const ok = (cond, msg) => {
             ok(scroll, 'El Resumen se puede desplazar hasta el final');
         }
         await cerrarPantallaCompleta();
+    }
+
+    // Notas pendientes: el botón muestra un contador y la ventana se abre sin errores
+    if (await page.isVisible('#cpp-a1-pending-grades-btn')) {
+        const antes = errores.length;
+        const contador = (await page.textContent('#cpp-a1-pending-grades-btn .cpp-btn-pendientes-badge')).trim();
+        ok(/^(\d+|✓)$/.test(contador), `El botón "Pendientes" muestra un contador (${contador})`);
+        await page.click('#cpp-a1-pending-grades-btn');
+        await page.waitForSelector('#cpp-pending-grades-container .cpp-pend-item, #cpp-pending-grades-container .cpp-pending-empty', { timeout: 20000 });
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(800);
+        ok(errores.length === antes, 'La ventana de notas pendientes se abre y se cierra sin errores');
     }
 
     // Modal: abrir "Nueva clase" y cerrarlo con Escape

@@ -82,247 +82,9 @@
             });
         },
 
+        // La ventana de notas pendientes y el modo huecos están en cpp-cuaderno-pendientes.js
         openPendingGradesModal: function() {
-            const self = this;
-            const $modal = $('#cpp-modal-pending-grades');
-            const $container = $('#cpp-pending-grades-container');
-            const $backBtn = $('#cpp-pending-back-btn');
-            const $title = $('#cpp-modal-pending-grades-titulo');
-
-            $container.html('<p class="cpp-cuaderno-cargando">Buscando huecos vacíos...</p>');
-            $backBtn.hide();
-            $title.text('Notas Pendientes');
-            $modal.css('display', 'flex');
-
-            $.ajax({
-                url: cppFrontendData.ajaxUrl,
-                type: 'POST',
-                dataType: 'json',
-                data: {
-                    action: 'cpp_get_pending_grades',
-                    nonce: cppFrontendData.nonce,
-                    clase_id: cpp.currentClaseIdCuaderno,
-                    evaluacion_id: cpp.currentEvaluacionId
-                },
-                success: function(response) {
-                    if (response.success && response.data.students) {
-                        self.renderPendingStudentsList(response.data.students);
-                    } else {
-                        $container.html('<p class="cpp-error-message">Error al cargar datos.</p>');
-                    }
-                },
-                error: function() {
-                    $container.html('<p class="cpp-error-message">Error de conexión.</p>');
-                }
-            });
-        },
-
-        renderPendingStudentsList: function(students) {
-            const self = this;
-            const $container = $('#cpp-pending-grades-container');
-            const $backBtn = $('#cpp-pending-back-btn');
-            const $title = $('#cpp-modal-pending-grades-titulo');
-
-            $backBtn.hide();
-            $title.text('Notas Pendientes');
-
-            if (students.length === 0) {
-                $container.html('<div class="cpp-pending-empty"><span class="dashicons dashicons-smiley" style="font-size:48px; width:48px; height:48px; color:#34a853;"></span><p>¡Buen trabajo! No hay notas pendientes en esta evaluación.</p></div>');
-                return;
-            }
-
-            let html = '<ul class="cpp-pending-students-list">';
-            students.forEach(student => {
-                html += `
-                    <li class="cpp-pending-student-item" data-student-id="${student.id}">
-                        <div class="cpp-pending-student-info">
-                            <img src="${student.avatar}" class="cpp-pending-student-avatar">
-                            <span class="cpp-pending-student-name">${cpp.escapeHtml(student.apellidos)}, ${cpp.escapeHtml(student.nombre)}</span>
-                        </div>
-                        <span class="cpp-pending-count-badge">${student.pending_count}</span>
-                    </li>
-                `;
-            });
-            html += '</ul>';
-
-            $container.html(html);
-
-            $container.find('.cpp-pending-student-item').on('click', function() {
-                const studentId = $(this).data('student-id');
-                const student = students.find(s => s.id == studentId);
-                self.renderStudentPendingActivities(student);
-            });
-        },
-
-        renderStudentPendingActivities: function(student) {
-            const self = this;
-            const $container = $('#cpp-pending-grades-container');
-            const $backBtn = $('#cpp-pending-back-btn');
-            const $title = $('#cpp-modal-pending-grades-titulo');
-
-            $backBtn.show().off('click').on('click', function() {
-                // We could re-fetch or just go back. Let's re-fetch to have fresh counts.
-                self.openPendingGradesModal();
-            });
-
-            $title.text(`${student.nombre} ${student.apellidos}`);
-
-            let html = '<div class="cpp-pending-activities-wrapper">';
-            html += `
-                <div class="cpp-pending-student-header">
-                    <div class="cpp-pending-student-header-left">
-                        <p class="cpp-pending-subtitle">Rellena las notas que faltan:</p>
-                        <button class="cpp-btn-icon" id="cpp-pending-direct-absence-btn" title="Ausencia Directa (Poner X y falta en asistencia)" style="color: #d32f2f; margin-top: 5px;">
-                            <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="currentColor"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z"/></svg>
-                        </button>
-                    </div>
-                    <div class="cpp-pending-final-grade-badge">
-                        <span class="label">Nota Final:</span>
-                        <span class="value" id="cpp-pending-current-final-grade">${student.current_final_grade || '0'}</span>
-                    </div>
-                </div>
-            `;
-            html += '<ul class="cpp-pending-activities-list">';
-
-            student.activities.forEach(activity => {
-                html += `
-                    <li class="cpp-pending-activity-row" data-activity-id="${activity.id}">
-                        <div class="cpp-pending-activity-info">
-                            <span class="cpp-pending-activity-name">${cpp.escapeHtml(activity.nombre)}</span>
-                            <span class="cpp-pending-activity-meta">${activity.fecha ? activity.fecha : 'Sin fecha'} - Sobre ${activity.nota_maxima}</span>
-                        </div>
-                        <div class="cpp-pending-activity-input-wrapper">
-                            <input type="text" class="cpp-input-nota cpp-pending-input"
-                                placeholder="-"
-                                data-alumno-id="${student.id}"
-                                data-actividad-id="${activity.id}"
-                                data-nota-maxima="${activity.nota_maxima}">
-                            <span class="cpp-nota-validation-message cpp-error-message" style="display:none;"></span>
-                        </div>
-                    </li>
-                `;
-            });
-            html += '</ul></div>';
-
-            $container.html(html);
-
-            // Focus the first input
-            const $firstInput = $container.find('.cpp-pending-input').first();
-            $firstInput.focus();
-            self.lastFocusedCell = $firstInput[0];
-
-            // Bind events for the new inputs
-            $container.find('.cpp-pending-input').on('focus', function() {
-                self.lastFocusedCell = this;
-            });
-
-            $('#cpp-pending-direct-absence-btn').on('click', function(e) {
-                e.preventDefault();
-                if (!self.lastFocusedCell || !$(self.lastFocusedCell).hasClass('cpp-pending-input')) {
-                    cpp.utils.showToast('Selecciona una actividad primero.', 'error');
-                    return;
-                }
-
-                const $input = $(self.lastFocusedCell);
-                const $row = $input.closest('.cpp-pending-activity-row');
-                const activityId = $input.data('actividad-id');
-                const $headerDiv = $(`.cpp-editable-activity-name[data-actividad-id="${activityId}"]`);
-                const fechaRaw = $headerDiv.data('fecha-actividad');
-
-                if (!fechaRaw) {
-                    cpp.utils.showToast('Configura la fecha de la tarea para poner falta.', 'error');
-                    return;
-                }
-
-                // Put X and save
-                $input.val('❌');
-                self.guardarNotaDesdeInput.call($input[0], { type: 'manual' }, function(isValid, wasSaved, responseData) {
-                    if (isValid && wasSaved) {
-                        // Register absence in database (AJAX handled inside handleDirectAbsence but we'll do a focused call here)
-                        const fecha = fechaRaw.split(' ')[0];
-                        $.ajax({
-                            url: cppFrontendData.ajaxUrl,
-                            type: 'POST',
-                            dataType: 'json',
-                            data: {
-                                action: 'cpp_guardar_asistencia_clase',
-                                nonce: cppFrontendData.nonce,
-                                clase_id: cpp.currentClaseIdCuaderno,
-                                fecha_asistencia: fecha,
-                                asistencias: [{
-                                    alumno_id: student.id,
-                                    estado: 'ausente'
-                                }]
-                            }
-                        });
-
-                        // Update final grade in modal
-                        if (responseData && responseData.nota_final_alumno_display) {
-                            $('#cpp-pending-current-final-grade').html(responseData.nota_final_alumno_display);
-                        }
-
-                        // Immediate removal
-                        $row.fadeOut(300, function() {
-                            $(this).remove();
-                            const $nextInput = $container.find('.cpp-pending-input').first();
-                            if ($nextInput.length) {
-                                $nextInput.focus();
-                                self.lastFocusedCell = $nextInput[0];
-                            } else {
-                                $container.html('<div class="cpp-pending-success-msg"><span class="dashicons dashicons-yes-alt" style="color:#34a853; font-size:32px; width:32px; height:32px;"></span><p>¡Listo! Has completado todas las notas de este alumno.</p><button class="cpp-btn cpp-btn-primary" id="cpp-pending-return-list">Volver a la lista</button></div>');
-                                $('#cpp-pending-return-list').on('click', function() {
-                                    self.openPendingGradesModal();
-                                });
-                            }
-                        });
-                    }
-                });
-            });
-
-            $container.find('.cpp-pending-input').on('keydown', function(e) {
-                if (e.key === 'Enter') {
-                    e.preventDefault();
-                    const $input = $(this);
-                    const $row = $input.closest('.cpp-pending-activity-row');
-
-                    self.guardarNotaDesdeInput.call(this, e, function(isValid, wasSaved, responseData) {
-                        if (isValid && wasSaved) {
-                            // Update final grade in modal
-                            if (responseData && responseData.nota_final_alumno_display) {
-                                $('#cpp-pending-current-final-grade').html(responseData.nota_final_alumno_display);
-                            }
-
-                            // Immediately remove the row
-                            $row.fadeOut(300, function() {
-                                $(this).remove();
-                                // Focus next input if any
-                                $container.find('.cpp-pending-input').first().focus();
-
-                                // Check if all activities for this student are done
-                                if ($container.find('.cpp-pending-activity-row').length === 0) {
-                                    $container.html('<div class="cpp-pending-success-msg"><span class="dashicons dashicons-yes-alt" style="color:#34a853; font-size:32px; width:32px; height:32px;"></span><p>¡Listo! Has completado todas las notas de este alumno.</p><button class="cpp-btn cpp-btn-primary" id="cpp-pending-return-list">Volver a la lista</button></div>');
-                                    $('#cpp-pending-return-list').on('click', function() {
-                                        self.openPendingGradesModal();
-                                    });
-                                }
-                            });
-                        }
-                    });
-                }
-            });
-
-            // Sync with main gradebook if it's open
-            $container.find('.cpp-pending-input').on('blur', function() {
-                // If they blur without pressing Enter, we still want to save but maybe not remove?
-                // User said "Que desaparezca inmediatamente", but usually that implies completing the action (Enter).
-                // Let's just save on blur but NOT remove, so they can still see it unless they confirm with Enter.
-                const $input = $(this);
-                if ($input.val().trim() !== '') {
-                    self.guardarNotaDesdeInput.call(this, {type: 'blur'}, function(isValid, wasSaved){
-                         // We could also remove on blur if valid, but Enter is safer for "immediate" removal intent.
-                    });
-                }
-            });
+            if (cpp.pendientes) cpp.pendientes.abrir();
         },
 
         handleDirectAbsence: function() {
@@ -1014,19 +776,6 @@
                 e.stopPropagation();
                 self.handleDirectAbsence();
             });
-            $document.on('click', '#cpp-a1-pending-grades-btn', function(e) {
-                e.preventDefault();
-                e.stopPropagation();
-                self.openPendingGradesModal();
-            });
-            $document.on('click', '#cpp-modal-pending-grades .cpp-modal-close', function() {
-                $('#cpp-modal-pending-grades').hide();
-                // Refresh gradebook to reflect changes
-                if (cpp.currentClaseIdCuaderno) {
-                    const claseNombre = $('#cpp-cuaderno-nombre-clase-activa-a1').text();
-                    self.cargarContenidoCuaderno(cpp.currentClaseIdCuaderno, claseNombre, cpp.currentEvaluacionId, null, false, false);
-                }
-            });
             $document.on('mousedown', '.cpp-cuaderno-tabla .cpp-input-nota', function(e) { self.handleCellMouseDown.call(this, e); });
             $document.on('copy', function(e) { const activeElement = document.activeElement; if ((activeElement && $(activeElement).closest('.cpp-cuaderno-tabla').length) || (self.currentSelectedInputs && self.currentSelectedInputs.length > 0)) { self.handleCopyCells(e); } });
             $document.on('paste', '.cpp-cuaderno-tabla .cpp-input-nota', function(e) { self.handlePasteCells.call(this, e); });
@@ -1284,6 +1033,7 @@
                             }
                             $('#clase_id_actividad_cuaderno_form').val(claseId);
                             self.updateSortButton(response.data.sort_order);
+                            if (cpp.huecos) { cpp.huecos.onTablaCargada(); }
 
                             // --- REFRESCAR PESTAÑA ACTIVA (si es relativa a la clase/evaluación) ---
                             const activeTab = $('.cpp-main-tab-link.active').data('tab');
@@ -1406,7 +1156,13 @@
             }
 
             const originalNota = $input.data('original-nota') || '';
-            if (notaStr === originalNota && event && event.type === 'blur') {
+            // Si la celda ya se está guardando (se deshabilita y el navegador lanza "blur"), no repetir el guardado.
+            if (event && (event.type === 'blur' || event.type === 'focusout') && $input.prop('disabled')) {
+                if (typeof callbackFn === 'function') callbackFn(true, false);
+                return;
+            }
+            // jQuery entrega el "blur" delegado como "focusout": en ambos casos, si no ha cambiado, no se guarda.
+            if (notaStr === originalNota && event && (event.type === 'blur' || event.type === 'focusout')) {
                 if (typeof callbackFn === 'function') callbackFn(true, false);
                 return;
             }
@@ -1516,7 +1272,7 @@
                 }
             });
         },
-        manejarNavegacionTablaNotas: function(e) { const $thisInput = $(this); const $td = $thisInput.closest('td'); const $tr = $td.closest('tr'); let $nextCell; if (e.key === 'Enter') { e.preventDefault(); cpp.cuaderno.guardarNotaDesdeInput.call(this, e, function(isValid, wasSaved) { if (isValid) { $nextCell = $tr.next('tr').find(`td:eq(${$td.index()})`); if ($nextCell && $nextCell.length) { $nextCell.find('input.cpp-input-nota').focus().select(); } } }); } else if (e.key === 'Tab') { e.preventDefault(); cpp.cuaderno.guardarNotaDesdeInput.call(this, e, function(isValid, wasSaved) { if (isValid) { if (e.shiftKey) { $nextCell = $td.prevAll('td:has(input.cpp-input-nota)').first(); if (!$nextCell.length) { $nextCell = $tr.prev('tr').find('td:has(input.cpp-input-nota)').last(); } } else { $nextCell = $td.nextAll('td:has(input.cpp-input-nota)').first(); if (!$nextCell.length) { $nextCell = $tr.next('tr').find('td:has(input.cpp-input-nota)').first(); } } if ($nextCell && $nextCell.length) { $nextCell.find('input.cpp-input-nota').focus().select(); } } }); } else if (e.key === 'ArrowUp') { e.preventDefault(); $nextCell = $tr.prev('tr').find(`td:eq(${$td.index()})`); if ($nextCell.length) $nextCell.find('input.cpp-input-nota').focus().select(); } else if (e.key === 'ArrowDown') { e.preventDefault(); $nextCell = $tr.next('tr').find(`td:eq(${$td.index()})`); if ($nextCell.length) $nextCell.find('input.cpp-input-nota').focus().select(); } else if (e.key === 'ArrowLeft') { if (this.selectionStart === 0 && this.selectionEnd === 0) { e.preventDefault(); $nextCell = $td.prevAll('td:has(input.cpp-input-nota)').first(); if ($nextCell.length) $nextCell.find('input.cpp-input-nota').focus().select(); } } else if (e.key === 'ArrowRight') { if (this.selectionStart === this.value.length && this.selectionEnd === this.value.length) { e.preventDefault(); $nextCell = $td.nextAll('td:has(input.cpp-input-nota)').first(); if ($nextCell.length) $nextCell.find('input.cpp-input-nota').focus().select(); } } else if (e.key === 'Escape') { $thisInput.val($thisInput.data('original-nota') || ''); cpp.cuaderno.limpiarErrorNotaInput(this); $thisInput.blur(); cpp.cuaderno.clearCellSelection(); } },
+        manejarNavegacionTablaNotas: function(e) { if (cpp.huecos && cpp.huecos.manejarTecla(this, e)) { return; } const $thisInput = $(this); const $td = $thisInput.closest('td'); const $tr = $td.closest('tr'); let $nextCell; if (e.key === 'Enter') { e.preventDefault(); cpp.cuaderno.guardarNotaDesdeInput.call(this, e, function(isValid, wasSaved) { if (isValid) { $nextCell = $tr.next('tr').find(`td:eq(${$td.index()})`); if ($nextCell && $nextCell.length) { $nextCell.find('input.cpp-input-nota').focus().select(); } } }); } else if (e.key === 'Tab') { e.preventDefault(); cpp.cuaderno.guardarNotaDesdeInput.call(this, e, function(isValid, wasSaved) { if (isValid) { if (e.shiftKey) { $nextCell = $td.prevAll('td:has(input.cpp-input-nota)').first(); if (!$nextCell.length) { $nextCell = $tr.prev('tr').find('td:has(input.cpp-input-nota)').last(); } } else { $nextCell = $td.nextAll('td:has(input.cpp-input-nota)').first(); if (!$nextCell.length) { $nextCell = $tr.next('tr').find('td:has(input.cpp-input-nota)').first(); } } if ($nextCell && $nextCell.length) { $nextCell.find('input.cpp-input-nota').focus().select(); } } }); } else if (e.key === 'ArrowUp') { e.preventDefault(); $nextCell = $tr.prev('tr').find(`td:eq(${$td.index()})`); if ($nextCell.length) $nextCell.find('input.cpp-input-nota').focus().select(); } else if (e.key === 'ArrowDown') { e.preventDefault(); $nextCell = $tr.next('tr').find(`td:eq(${$td.index()})`); if ($nextCell.length) $nextCell.find('input.cpp-input-nota').focus().select(); } else if (e.key === 'ArrowLeft') { if (this.selectionStart === 0 && this.selectionEnd === 0) { e.preventDefault(); $nextCell = $td.prevAll('td:has(input.cpp-input-nota)').first(); if ($nextCell.length) $nextCell.find('input.cpp-input-nota').focus().select(); } } else if (e.key === 'ArrowRight') { if (this.selectionStart === this.value.length && this.selectionEnd === this.value.length) { e.preventDefault(); $nextCell = $td.nextAll('td:has(input.cpp-input-nota)').first(); if ($nextCell.length) $nextCell.find('input.cpp-input-nota').focus().select(); } } else if (e.key === 'Escape') { $thisInput.val($thisInput.data('original-nota') || ''); cpp.cuaderno.limpiarErrorNotaInput(this); $thisInput.blur(); cpp.cuaderno.clearCellSelection(); } },
         clearCellSelection: function() { $('.cpp-input-nota.cpp-cell-selected').removeClass('cpp-cell-selected'); this.currentSelectedInputs = []; },
         updateSelectionRange: function(startInputDom, currentInputDom) { $('.cpp-input-nota.cpp-cell-selected').removeClass('cpp-cell-selected'); this.currentSelectedInputs = []; const $startTd = $(startInputDom).closest('td'); const $currentTd = $(currentInputDom).closest('td'); const $startTr = $startTd.closest('tr'); const $currentTr = $currentTd.closest('tr'); const allTrs = $('.cpp-cuaderno-tabla tbody tr:visible'); const startRowIndex = allTrs.index($startTr); const currentRowIndex = allTrs.index($currentTr); const startColRelIndex = $startTr.find('td.cpp-cuaderno-td-nota').index($startTd.filter('.cpp-cuaderno-td-nota')); const currentColRelIndex = $currentTr.find('td.cpp-cuaderno-td-nota').index($currentTd.filter('.cpp-cuaderno-td-nota')); if (startRowIndex === -1 || currentRowIndex === -1 || startColRelIndex === -1 || currentColRelIndex === -1) { $(startInputDom).addClass('cpp-cell-selected'); this.currentSelectedInputs.push(startInputDom); return; } const minRow = Math.min(startRowIndex, currentRowIndex); const maxRow = Math.max(startRowIndex, currentRowIndex); const minColRel = Math.min(startColRelIndex, currentColRelIndex); const maxColRel = Math.max(startColRelIndex, currentColRelIndex); for (let r = minRow; r <= maxRow; r++) { const $row = $(allTrs[r]); const $tdsInRow = $row.find('td.cpp-cuaderno-td-nota'); for (let c = minColRel; c <= maxColRel; c++) { if (c < $tdsInRow.length) { const $td = $($tdsInRow[c]); const $inputInCell = $td.find('.cpp-input-nota'); if ($inputInCell.length) { $inputInCell.addClass('cpp-cell-selected'); this.currentSelectedInputs.push($inputInCell[0]); } } } } },
         handleCellMouseDown: function(e) { const clickedInput = this; const self = cpp.cuaderno; if (e.shiftKey && self.selectionStartCellInput) { self.updateSelectionRange(self.selectionStartCellInput, clickedInput); e.preventDefault(); } else { if (self.currentSelectedInputs.length > 1 || (self.currentSelectedInputs.length === 1 && self.currentSelectedInputs[0] !== clickedInput)) { self.clearCellSelection(); } self.selectionStartCellInput = clickedInput; if (!$(clickedInput).hasClass('cpp-cell-selected')) { if (!(self.currentSelectedInputs.length === 1 && self.currentSelectedInputs[0] === clickedInput)) { self.clearCellSelection(); } $(clickedInput).addClass('cpp-cell-selected'); self.currentSelectedInputs = [clickedInput]; } } let dragHasStarted = false; $(document).off('mousemove.cppCellSelection mouseup.cppCellSelection'); $(document).on('mousemove.cppCellSelection', function(moveEvent) { if (!self.selectionStartCellInput) { return; } if (!dragHasStarted) { dragHasStarted = true; self.isDraggingSelection = true; $('body').addClass('cpp-no-text-select'); } if (self.isDraggingSelection) { moveEvent.preventDefault(); let $hoveredTd = $(moveEvent.target).closest('td.cpp-cuaderno-td-nota'); if ($hoveredTd.length) { let hoveredInput = $hoveredTd.find('.cpp-input-nota')[0]; if (hoveredInput) { self.updateSelectionRange(self.selectionStartCellInput, hoveredInput); } } } }); $(document).on('mouseup.cppCellSelection', function(upEvent) { if (dragHasStarted) { $('body').removeClass('cpp-no-text-select'); } self.isDraggingSelection = false; $(document).off('mousemove.cppCellSelection mouseup.cppCellSelection'); }); },

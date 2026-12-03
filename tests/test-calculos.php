@@ -227,6 +227,49 @@ try {
     }
     $res = cpp_t_resumen(['clase_id' => 'all', 'evaluacion' => 'actual']);
     cpp_t_assert(is_array($res) && $res['filtros']['evaluacion'] === 'actual', 'Filtro "Evaluación en curso" disponible para todas las clases');
+
+    // -----------------------------------------------------------------------
+    cpp_t_section('7. Notas pendientes (huecos)');
+    $cp = cpp_t_crear_clase($user_id, 'Test Pendientes');
+    $evp1 = cpp_t_crear_eval($cp, $user_id, 'P1');
+    $evp2 = cpp_t_crear_eval($cp, $user_id, 'P2');
+    $pa = cpp_crear_alumno($user_id, ['nombre' => 'Pía', 'apellidos' => 'Completa'], [$cp]);
+    $pb = cpp_crear_alumno($user_id, ['nombre' => 'Pedro', 'apellidos' => 'Huecos'], [$cp]);
+    $hoy = cpp_pendientes_hoy();
+    $ayer = date('Y-m-d', strtotime($hoy . ' -1 day'));
+    $manana = date('Y-m-d', strtotime($hoy . ' +1 day'));
+    $act_pasada = cpp_t_crear_actividad($cp, $evp1, $user_id, 'Pasada');
+    $act_sin_fecha = cpp_t_crear_actividad($cp, $evp1, $user_id, 'Sin fecha');
+    $act_hoy = cpp_t_crear_actividad($cp, $evp1, $user_id, 'Hoy');
+    $act_futura = cpp_t_crear_actividad($cp, $evp1, $user_id, 'Futura');
+    $act_p2 = cpp_t_crear_actividad($cp, $evp2, $user_id, 'Otra evaluación');
+    $tabla_act = $wpdb->prefix . 'cpp_actividades_evaluables';
+    $wpdb->update($tabla_act, ['fecha_actividad' => $ayer], ['id' => $act_pasada]);
+    $wpdb->update($tabla_act, ['fecha_actividad' => $hoy], ['id' => $act_hoy]);
+    $wpdb->update($tabla_act, ['fecha_actividad' => $manana], ['id' => $act_futura]);
+    $wpdb->update($tabla_act, ['fecha_actividad' => $ayer], ['id' => $act_p2]);
+
+    cpp_t_nota($pa, $act_pasada, '7', $user_id);
+    cpp_t_nota($pa, $act_sin_fecha, '❌', $user_id);   // un símbolo cuenta como nota puesta
+    cpp_t_nota($pa, $act_hoy, 'NP', $user_id);         // cualquier texto cuenta como nota puesta
+    cpp_t_nota($pa, $act_p2, '5', $user_id);
+
+    cpp_t_assert(cpp_pendientes_es_futura($manana) && !cpp_pendientes_es_futura($hoy) && !cpp_pendientes_es_futura(null), 'Solo es futura una fecha posterior a hoy');
+    cpp_t_assert(cpp_pendientes_nota_vacia(null) && cpp_pendientes_nota_vacia('  ') && !cpp_pendientes_nota_vacia('❌') && !cpp_pendientes_nota_vacia('0'), 'Vacía = nada escrito; ❌ y 0 son notas');
+
+    $d = cpp_obtener_notas_pendientes($cp, $user_id, [$evp1]);
+    $por_id = [];
+    foreach ($d['alumnos'] as $al) { $por_id[$al['id']] = $al; }
+    cpp_t_equals(0, count($por_id[$pa]['pendientes']), 'Pía no tiene pendientes (❌ y NP cuentan como nota)');
+    cpp_t_equals(1, count($por_id[$pa]['proximas']), 'Pía tiene 1 actividad próxima (fecha futura)');
+    cpp_t_equals(3, count($por_id[$pb]['pendientes']), 'Pedro tiene 3 pendientes (pasada, sin fecha y hoy)');
+    cpp_t_assert(!in_array($act_futura, $por_id[$pb]['pendientes'], true), 'La actividad futura no cuenta como pendiente');
+    cpp_t_equals(3, $d['total_pendientes'], 'Total pendientes de P1: 3');
+    cpp_t_equals(2, $d['total_proximas'], 'Total próximas de P1: 2');
+    cpp_t_equals(4, cpp_contar_notas_pendientes($cp, $user_id), 'Todas las evaluaciones: 4 pendientes (3 + 1 de P2)');
+
+    $res = cpp_t_resumen(['clase_id' => (string) $cp, 'evaluacion' => 'id-' . $evp1]);
+    cpp_t_assert(is_array($res) && intval($res['clases'][0]['pendientes']) === 3, 'El Resumen muestra 3 notas pendientes en P1');
 } finally {
     // -----------------------------------------------------------------------
     // Limpieza

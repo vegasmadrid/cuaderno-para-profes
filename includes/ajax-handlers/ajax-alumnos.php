@@ -214,6 +214,7 @@ function cpp_ajax_get_alumno_ficha() {
         'clases_del_alumno_ids' => $clases_del_alumno_ids,
         'visibilidad_clases' => $visibilidad_clases,
         'calificaciones_agrupadas' => $calificaciones_por_clase,
+        'hoy' => cpp_pendientes_hoy(),
         'resumen_asistencia_global' => [
             'stats' => $global_stats_asistencia,
             'historial' => $global_historial_agrupado

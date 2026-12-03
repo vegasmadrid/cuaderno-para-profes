@@ -397,4 +397,5 @@ require_once $db_queries_dir . 'queries-clases.php';
 require_once $db_queries_dir . 'queries-alumnos.php';
 require_once $db_queries_dir . 'queries-actividades-calificaciones.php';
 require_once $db_queries_dir . 'queries-calculos.php';
+require_once $db_queries_dir . 'queries-pendientes.php';
 require_once $db_queries_dir . 'queries-sugerencias.php';

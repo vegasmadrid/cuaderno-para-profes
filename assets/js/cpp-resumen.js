@@ -172,6 +172,7 @@ class CppResumenApp {
                         <li>Las notas se muestran en la escala de cada clase (por ejemplo, sobre 10). Si comparas clases con escalas distintas, la media global se da sobre 10.</li>
                         <li>El aprobado es el que tiene configurado cada clase. Los alumnos sin ninguna nota no cuentan como suspensos; aparecen como «sin notas».</li>
                         <li>Un alumno que está en varias clases cuenta una sola vez en «Alumnos».</li>
+                        <li><strong>Notas pendientes:</strong> huecos vacíos en las actividades de lo que estás viendo. Cualquier cosa escrita (también ❌) cuenta como nota, y las actividades con fecha futura no cuentan.</li>
                     </ul>
                 </details>
             </div>
@@ -241,6 +242,9 @@ class CppResumenApp {
                     <td data-label="Suspensos" class="cpp-resumen-num ${c.suspensos > 0 ? 'is-suspenso' : ''}"><span>${c.conNotas ? this.num(c.suspensos, 0) : '—'}</span></td>
                     <td data-label="Sin notas" class="cpp-resumen-num"><span>${this.num(c.sinNotas, 0)} <span class="cpp-resumen-muted">de ${this.num(c.alumnos, 0)}</span></span></td>
                     <td data-label="Actividades calificadas" class="cpp-resumen-num"><span>${this.num(c.actividadesEvaluadas, 0)}</span></td>
+                    <td data-label="Notas pendientes" class="cpp-resumen-num">${c.pendientes > 0
+                        ? `<button type="button" class="cpp-resumen-pendientes-btn" data-clase-id="${c.id}" data-evaluacion-id="${c.evaluacionId || ''}" title="Ver las notas que faltan en ${this.esc(c.nombre)}">${this.num(c.pendientes, 0)}</button>`
+                        : '<span class="cpp-resumen-pendientes-ok" title="No falta ninguna nota">✓</span>'}</td>
                 </tr>`;
         }).join('');
         return `
@@ -254,6 +258,7 @@ class CppResumenApp {
                             <th scope="col" class="cpp-resumen-num">Suspensos</th>
                             <th scope="col" class="cpp-resumen-num">Sin notas</th>
                             <th scope="col" class="cpp-resumen-num">Actividades calificadas</th>
+                            <th scope="col" class="cpp-resumen-num">Notas pendientes</th>
                         </tr>
                     </thead>
                     <tbody>${filas}</tbody>
@@ -365,6 +370,16 @@ class CppResumenApp {
         });
 
         this.container.addEventListener('click', (e) => {
+            const pendBtn = e.target.closest('.cpp-resumen-pendientes-btn');
+            if (pendBtn) {
+                const claseId = pendBtn.dataset.claseId;
+                const evaluacionId = pendBtn.dataset.evaluacionId || null;
+                if (typeof cpp !== 'undefined' && cpp.pendientes) {
+                    cpp.pendientes.abrirParaClase(claseId, evaluacionId);
+                }
+                this.abrirClase(claseId);
+                return;
+            }
             const row = e.target.closest('.cpp-resumen-clase-row');
             if (row) {
                 this.abrirClase(row.dataset.claseId);
@@ -378,6 +393,7 @@ class CppResumenApp {
 
         this.container.addEventListener('keydown', (e) => {
             const row = e.target.closest && e.target.closest('.cpp-resumen-clase-row');
+            if (e.target.closest && e.target.closest('.cpp-resumen-pendientes-btn')) return;
             if (row && (e.key === 'Enter' || e.key === ' ')) {
                 e.preventDefault();
                 this.abrirClase(row.dataset.claseId);
