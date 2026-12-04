@@ -84,10 +84,10 @@
 
 .cpp-tabs-general .cpp-main-tab-link .dashicons,
 .cpp-tabs-general .cpp-main-tab-link svg {
-    font-size: 18px !important;
-    width: 18px !important;
-    height: 18px !important;
-    line-height: 18px !important;
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    line-height: 18px;
     color: currentColor;
     display: flex;
     align-items: center;
@@ -365,10 +365,10 @@ body.admin-bar .cpp-fullscreen-settings-page {
 
 /* Ocultar la barra de color de la clase cuando una página de ajustes está activa */
 body.cpp-fullscreen-active .cpp-cuaderno-main-content-classroom .cpp-fixed-top-bar {
-    border-top-color: transparent !important;
+    border-top-color: transparent;
 }
 body.cpp-fullscreen-active .cpp-fixed-top-bar {
-    box-shadow: none !important;
+    box-shadow: none;
 }
 
 
@@ -918,9 +918,9 @@ body.admin-bar #cpp-main-loader {
 .cpp-pending-input {
     width: 100%;
     text-align: center;
-    font-size: 18px !important;
-    font-weight: bold !important;
-    border-color: #1a73e8 !important;
+    font-size: 18px;
+    font-weight: bold;
+    border-color: #1a73e8;
 }
 
 .cpp-pending-empty, .cpp-pending-success-msg {
@@ -1003,18 +1003,18 @@ body.admin-bar #cpp-main-loader {
 @media screen and (max-width: 1250px) {
     /* Hide text labels in general top bar tabs, keeping only icons with tooltips */
     .cpp-tabs-general .cpp-main-tab-link .tab-label {
-        display: none !important;
+        display: none;
     }
 
     .cpp-tabs-general .cpp-main-tab-link {
-        min-width: 38px !important;
-        padding: 4px 6px !important;
-        gap: 0 !important;
+        min-width: 38px;
+        padding: 4px 6px;
+        gap: 0;
     }
 
     .cpp-tabs-general {
-        gap: 2px !important;
-        margin-right: 4px !important;
+        gap: 2px;
+        margin-right: 4px;
     }
 
     .cpp-top-bar-selector-container {
@@ -1038,33 +1038,33 @@ body.admin-bar #cpp-main-loader {
 @media screen and (max-width: 1150px) {
     /* Transform top bar into 2 compact rows when horizontal space is limited */
     .cpp-fixed-top-bar {
-        height: auto !important;
+        height: auto;
         min-height: 48px;
-        flex-wrap: wrap !important;
-        padding: 0 !important;
+        flex-wrap: wrap;
+        padding: 0;
     }
 
     .cpp-top-bar-left {
-        flex: 1 1 auto !important;
-        height: 44px !important;
+        flex: 1 1 auto;
+        height: 44px;
         padding-left: 10px;
         padding-right: 5px;
     }
 
     .cpp-top-bar-center.cpp-tabs-clase-specific {
-        flex: 0 0 auto !important;
-        height: 44px !important;
+        flex: 0 0 auto;
+        height: 44px;
         padding-right: 10px;
     }
 
     .cpp-top-bar-right {
-        flex: 1 0 100% !important;
-        height: 42px !important;
-        border-left: none !important;
-        border-top: 1px solid rgba(0, 0, 0, 0.08) !important;
-        background-color: #f8f9fa !important;
-        justify-content: space-between !important;
-        padding: 0 10px !important;
+        flex: 1 0 100%;
+        height: 42px;
+        border-left: none;
+        border-top: 1px solid rgba(0, 0, 0, 0.08);
+        background-color: #f8f9fa;
+        justify-content: space-between;
+        padding: 0 10px;
         box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.02) !important;
     }
 
@@ -1075,28 +1075,28 @@ body.admin-bar #cpp-main-loader {
     }
 
     .cpp-tabs-general .cpp-main-tab-link {
-        height: 36px !important;
+        height: 36px;
         min-width: 36px !important;
         padding: 4px !important;
-        border-radius: 6px !important;
+        border-radius: 6px;
     }
 
     .cpp-user-menu-container {
-        margin-left: 6px !important;
+        margin-left: 6px;
     }
 
     .cpp-user-menu-avatar-btn {
-        width: 32px !important;
-        height: 32px !important;
+        width: 32px;
+        height: 32px;
     }
 
     /* Fullscreen settings headers responsive adaptivity */
     .cpp-fullscreen-settings-header {
         flex-wrap: wrap;
         gap: 10px;
-        height: auto !important;
+        height: auto;
         min-height: 50px;
-        padding: 10px 15px !important;
+        padding: 10px 15px;
     }
 
     #cpp-actividades-top-bar-actions {
@@ -1121,7 +1121,7 @@ body.admin-bar #cpp-main-loader {
     }
 
     #cpp-semana-top-bar-actions {
-        margin-left: auto !important;
+        margin-left: auto;
     }
 }
 
@@ -1129,24 +1129,24 @@ body.admin-bar #cpp-main-loader {
 @media screen and (max-width: 768px) {
     /* Responsive config settings container */
     .cpp-config-container {
-        flex-direction: column !important;
-        height: auto !important;
+        flex-direction: column;
+        height: auto;
     }
 
     .cpp-config-sidebar {
-        width: 100% !important;
-        border-right: none !important;
-        border-bottom: 1px solid #e0e0e0 !important;
-        padding: 10px 0 !important;
-        display: flex !important;
-        overflow-x: auto !important;
-        white-space: nowrap !important;
+        width: 100%;
+        border-right: none;
+        border-bottom: 1px solid #e0e0e0;
+        padding: 10px 0;
+        display: flex;
+        overflow-x: auto;
+        white-space: nowrap;
     }
 
     .cpp-config-tab-link {
-        padding: 8px 16px !important;
-        border-left: none !important;
-        border-bottom: 3px solid transparent !important;
+        padding: 8px 16px;
+        border-left: none;
+        border-bottom: 3px solid transparent;
         flex-shrink: 0;
     }
 
@@ -1156,11 +1156,11 @@ body.admin-bar #cpp-main-loader {
     }
 
     .cpp-config-tab-link .dashicons {
-        margin-right: 8px !important;
+        margin-right: 8px;
     }
 
     .cpp-config-content-area {
-        padding: 15px !important;
+        padding: 15px;
     }
 
     /* Modal dialogs responsiveness */
@@ -1169,12 +1169,12 @@ body.admin-bar #cpp-main-loader {
         max-width: 100% !important;
         padding: 18px !important;
         margin: 5% auto !important;
-        box-sizing: border-box !important;
+        box-sizing: border-box;
     }
 
     /* Form actions responsive wrap */
     .cpp-modal-actions, .cpp-config-actions {
-        flex-wrap: wrap !important;
+        flex-wrap: wrap;
         gap: 8px !important;
     }
 
@@ -1187,13 +1187,13 @@ body.admin-bar #cpp-main-loader {
 /* 4. Small screens (Max width: 600px) */
 @media screen and (max-width: 600px) {
     #cpp-cuaderno-nombre-clase-activa-a1.cpp-top-bar-class-name {
-        font-size: 15px !important;
-        max-width: 110px !important;
+        font-size: 15px;
+        max-width: 110px;
     }
 
     .cpp-tabs-clase-specific .cpp-main-tab-link {
-        padding: 4px 10px !important;
-        font-size: 13px !important;
+        padding: 4px 10px;
+        font-size: 13px;
     }
 
     #cpp-evaluacion-selector {

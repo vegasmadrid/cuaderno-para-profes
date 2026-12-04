@@ -164,7 +164,7 @@
 
 .cpp-tabs-clase-specific .cpp-main-tab-link.active {
     background-color: white !important;
-    color: #333 !important;
+    color: #333;
     box-shadow: none; /* Sin sombra en la pestaña activa */
     position: relative;
     margin-bottom: -1px;
@@ -179,7 +179,7 @@
     border-radius: 0; /* Sin bordes redondeados */
     flex-grow: 1; /* Menos espacio */
     justify-content: flex-end; /* Alinear contenido a la derecha */
-    box-shadow: none !important; /* Sin sombra */
+    box-shadow: none; /* Sin sombra */
     border-left: 1px solid #ddd;
 }
 
@@ -667,9 +667,9 @@ button.cpp-modal-close:focus-visible { outline: 2px solid #1a73e8; outline-offse
 .cpp-btn { padding: 0 16px; height: 36px; border: 1px solid transparent; border-radius: 4px; cursor: pointer; font-size: 14px; font-weight: 500; display: inline-flex !important; align-items: center; justify-content: center; gap: 8px; text-decoration: none; text-transform: none; transition: background-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out, border-color 0.15s ease-in-out; outline: none; box-sizing: border-box; line-height: normal; }
 .cpp-btn .dashicons { font-size: 18px; line-height: 1; height: auto; width: auto; }
 .cpp-btn-primary, #cpp-form-clase .cpp-btn-primary, #cpp-form-nuevo-alumno .cpp-btn-primary, .cpp-alumnos-header .cpp-btn-primary, #cpp-submit-categoria-btn, #cpp-submit-actividad-btn-cuaderno-form, .cpp-sidebar-add-clase-btn { background-color: #1a73e8 !important; color: white !important; border-color: #1a73e8 !important; }
-.cpp-btn-primary:hover, .cpp-btn-primary:focus, #cpp-form-clase .cpp-btn-primary:hover, #cpp-form-clase .cpp-btn-primary:focus, #cpp-form-nuevo-alumno .cpp-btn-primary:hover, #cpp-form-nuevo-alumno .cpp-btn-primary:focus, .cpp-alumnos-header .cpp-btn-primary:hover, .cpp-alumnos-header .cpp-btn-primary:focus, #cpp-submit-categoria-btn:hover, #cpp-submit-categoria-btn:focus, #cpp-submit-actividad-btn-cuaderno-form:hover, #cpp-submit-actividad-btn-cuaderno-form:focus, .cpp-sidebar-add-clase-btn:hover, .cpp-sidebar-add-clase-btn:focus { background-color: #1765c2 !important; border-color: #1765c2 !important; box-shadow: 0 1px 1px 0 rgba(66,133,244,0.45), 0 1px 3px 1px rgba(66,133,244,0.3) !important; color: white !important; }
+.cpp-btn-primary:hover, .cpp-btn-primary:focus, #cpp-form-clase .cpp-btn-primary:hover, #cpp-form-clase .cpp-btn-primary:focus, #cpp-form-nuevo-alumno .cpp-btn-primary:hover, #cpp-form-nuevo-alumno .cpp-btn-primary:focus, .cpp-alumnos-header .cpp-btn-primary:hover, .cpp-alumnos-header .cpp-btn-primary:focus, #cpp-submit-categoria-btn:hover, #cpp-submit-categoria-btn:focus, #cpp-submit-actividad-btn-cuaderno-form:hover, #cpp-submit-actividad-btn-cuaderno-form:focus, .cpp-sidebar-add-clase-btn:hover, .cpp-sidebar-add-clase-btn:focus { background-color: #1765c2 !important; border-color: #1765c2 !important; box-shadow: 0 1px 1px 0 rgba(66,133,244,0.45), 0 1px 3px 1px rgba(66,133,244,0.3); color: white; }
 .cpp-btn-danger { background-color: #d93025 !important; color: white !important; border-color: #d93025 !important; }
-.cpp-btn-danger:hover, .cpp-btn-danger:focus { background-color: #c5221f !important; border-color: #b01c1a !important; box-shadow: 0 1px 1px 0 rgba(217,48,37,0.45), 0 1px 3px 1px rgba(217,48,37,0.3) !important; color: white !important; }
+.cpp-btn-danger:hover, .cpp-btn-danger:focus { background-color: #c5221f !important; border-color: #b01c1a !important; box-shadow: 0 1px 1px 0 rgba(217,48,37,0.45), 0 1px 3px 1px rgba(217,48,37,0.3); color: white; }
 .cpp-btn-secondary { background-color: #6c757d; color: white; border-color: #6c757d; }
 .cpp-btn-secondary:hover { background-color: #5a6268; border-color: #545b62; }
 .cpp-btn-secondary:focus {

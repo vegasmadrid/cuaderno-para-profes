@@ -475,7 +475,7 @@
 
 .cpp-accordion-header::after {
     content: "\f347"; /* dashicons-arrow-down-alt2 */
-    font-family: dashicons !important;
+    font-family: dashicons;
     font-size: 18px;
     transition: transform 0.3s ease;
     color: #5f6368;
@@ -785,20 +785,20 @@
 
 @media screen and (max-width: 768px) {
     .cpp-alumnos-view-container {
-        flex-direction: column !important;
-        height: auto !important;
+        flex-direction: column;
+        height: auto;
     }
 
     .cpp-alumnos-view-sidebar {
-        width: 100% !important;
+        width: 100%;
         max-height: 280px;
-        border-right: none !important;
-        border-bottom: 1px solid #e0e0e0 !important;
+        border-right: none;
+        border-bottom: 1px solid #e0e0e0;
         overflow-y: auto;
     }
 
     .cpp-alumnos-view-content {
-        width: 100% !important;
-        padding: 15px !important;
+        width: 100%;
+        padding: 15px;
     }
 }

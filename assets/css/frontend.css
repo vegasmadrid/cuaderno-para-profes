@@ -42,8 +42,8 @@ body.cpp-cuaderno-page-active {
    página con max-width/márgenes !important; el cuaderno siempre ocupa toda la pantalla. */
 .cpp-cuaderno-viewport-classroom,
 .cpp-cuaderno-viewport-classroom.cpp-cuaderno-viewport-classroom {
-    max-width: none !important;
-    margin: 0 !important;
+    max-width: none;
+    margin: 0;
 }
 
 body.admin-bar .cpp-cuaderno-viewport-classroom {
@@ -163,7 +163,7 @@ li.cpp-sidebar-clase-item.cpp-sidebar-item-active .cpp-sidebar-clase-settings-bt
     box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
 }
 .cpp-top-bar-menu-btn#cpp-a1-menu-btn-toggle {
-    color: inherit !important; margin-right: 12px; padding: 8px; border-radius: 50%;
+    color: inherit; margin-right: 12px; padding: 8px; border-radius: 50%;
     background: none; border: none; cursor: pointer; display: inline-flex;
     align-items: center; justify-content: center; transition: background-color 0.15s ease;
     margin-top: -6px;
@@ -172,13 +172,13 @@ li.cpp-sidebar-clase-item.cpp-sidebar-item-active .cpp-sidebar-clase-settings-bt
 .cpp-fixed-top-bar[style*="color: rgb(255, 255, 255)"] .cpp-top-bar-menu-btn#cpp-a1-menu-btn-toggle:hover,
 .cpp-fixed-top-bar[style*="color: #FFF"] .cpp-top-bar-menu-btn#cpp-a1-menu-btn-toggle:hover,
 .cpp-fixed-top-bar[style*="color: #FFFFFF"] .cpp-top-bar-menu-btn#cpp-a1-menu-btn-toggle:hover {
-    background-color: rgba(255,255,255,0.2) !important;
+    background-color: rgba(255,255,255,0.2);
 }
 .cpp-fixed-top-bar:not([style*="color: rgb(255, 255, 255)"]):not([style*="color: #FFF"]):not([style*="color: #FFFFFF"]) .cpp-top-bar-menu-btn#cpp-a1-menu-btn-toggle:hover {
     background-color: rgba(0,0,0,0.1) !important;
 }
 #cpp-cuaderno-nombre-clase-activa-a1.cpp-top-bar-class-name {
-    color: inherit !important; font-size: 18px; font-weight: 500;
+    color: inherit; font-size: 18px; font-weight: 500;
     margin-left: 0; line-height: normal; white-space: nowrap;
     overflow: hidden; text-overflow: ellipsis;
     cursor: pointer;
@@ -318,8 +318,8 @@ li.cpp-sidebar-clase-item.cpp-sidebar-item-active .cpp-sidebar-clase-settings-bt
     background-color: #e2e8f0 !important;
 }
 .cpp-cuaderno-tabla th.cpp-col-crosshair {
-    filter: brightness(93%) !important;
-    box-shadow: inset 0 -3px 0 #1a73e8 !important;
+    filter: brightness(93%);
+    box-shadow: inset 0 -3px 0 #1a73e8;
 }
 
 /* Flash animation for recalculated final grade */
@@ -337,8 +337,8 @@ li.cpp-sidebar-clase-item.cpp-sidebar-item-active .cpp-sidebar-clase-settings-bt
 .cpp-cuaderno-tabla thead .cpp-cuaderno-th-alumno {
     position: -webkit-sticky; position: sticky; left: 0; top: 0;
     width: 270px; min-width: 270px; max-width: 270px;
-    padding: 0 !important; z-index: 16 !important; vertical-align: top;
-    background-color: #ffffff !important;
+    padding: 0; z-index: 16; vertical-align: top;
+    background-color: #ffffff;
     color: #3c4043;
     border-right: 1px solid #e0e0e0;
 }
@@ -436,8 +436,8 @@ li.cpp-sidebar-clase-item.cpp-sidebar-item-active .cpp-sidebar-clase-settings-bt
 .cpp-cuaderno-th-final .cpp-nota-final-base-info { display: block; font-size: 11px; font-weight: normal; color: #5f6368; margin-top: 2px; }
 .cpp-th-final-actions { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
 .cpp-th-final-actions .cpp-btn-icon { background: none; border: none; padding: 6px; cursor: pointer; color: #5f6368; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; transition: background-color 0.15s ease, color 0.2s ease; }
-.cpp-th-final-actions .cpp-btn-icon:hover { background-color: #e8f0fe !important; color: #1a73e8 !important; }
-.cpp-th-final-actions .cpp-btn-icon.active { background-color: #e8f0fe !important; color: #1a73e8 !important; }
+.cpp-th-final-actions .cpp-btn-icon:hover { background-color: #e8f0fe; color: #1a73e8; }
+.cpp-th-final-actions .cpp-btn-icon.active { background-color: #e8f0fe; color: #1a73e8; }
 .cpp-th-final-actions .cpp-btn-icon svg { width: 20px; height: 20px; }
 tr.alumno-suspenso > td { background-color: #fce8e6 !important; }
 
@@ -455,14 +455,14 @@ tr.alumno-suspenso > td { background-color: #fce8e6 !important; }
 .cpp-cuaderno-tabla tbody td.cpp-cuaderno-td-final {
     position: -webkit-sticky; position: sticky; right: 0;
     width: 120px; min-width: 120px; max-width: 120px;
-    text-align: center !important; font-weight: 500;
+    text-align: center; font-weight: 500;
     z-index: 5;
     background-color: #ffffff;
     box-shadow: inset 1px 0 0 #e0e0e0; 
 }
 .cpp-cuaderno-tabla tbody tr[style*="background-color"] td.cpp-cuaderno-td-alumno,
 .cpp-cuaderno-tabla tbody tr[style*="background-color"] td.cpp-cuaderno-td-final {
-    background-color: inherit !important; 
+    background-color: inherit; 
 }
 
 .cpp-cuaderno-td-final {
@@ -551,8 +551,8 @@ tr.alumno-suspenso > td { background-color: #fce8e6 !important; }
 }
 
 .cpp-input-nota:focus {
-    background-color: #fff !important;
-    border: 1px solid #1a73e8 !important; 
+    background-color: #fff;
+    border: 1px solid #1a73e8; 
     cursor: text;
 }
 

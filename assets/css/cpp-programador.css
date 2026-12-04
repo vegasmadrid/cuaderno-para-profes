@@ -427,8 +427,8 @@
 
 .cpp-btn-add-slot-header {
     padding: 6px !important;
-    height: 32px !important;
-    width: 32px !important;
+    height: 32px;
+    width: 32px;
     border-radius: 50% !important;
 }
 
@@ -633,7 +633,7 @@ td.cpp-semana-td-hora {
     }
 
     .cpp-semana-table {
-        min-width: 650px !important;
+        min-width: 650px;
     }
 }
 
@@ -642,15 +642,15 @@ td.cpp-semana-td-hora {
     background-color: #f1f3f4 !important;
     color: #3c4043 !important;
     border: 1px solid #dadce0 !important;
-    font-weight: 600 !important;
+    font-weight: 600;
     border-radius: 18px !important;
     padding: 0 14px !important;
     min-height: 32px !important;
-    height: 32px !important;
+    height: 32px;
     line-height: 30px !important;
-    transition: all 0.2s ease !important;
-    display: inline-flex !important;
-    align-items: center !important;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
     gap: 6px !important;
 }
 
@@ -658,15 +658,15 @@ td.cpp-semana-td-hora {
     background-color: #e8f0fe !important;
     color: #1a73e8 !important;
     border-color: #d2e3fc !important;
-    box-shadow: 0 1px 3px rgba(26,115,232,0.2) !important;
+    box-shadow: 0 1px 3px rgba(26,115,232,0.2);
 }
 
 .cpp-semana-today-btn:disabled,
 .cpp-semana-today-btn.is-disabled {
     opacity: 0.4 !important;
     cursor: default !important;
-    pointer-events: none !important;
-    background-color: #f1f3f4 !important;
+    pointer-events: none;
+    background-color: #f1f3f4;
     border-color: #e0e0e0 !important;
 }
 
@@ -682,7 +682,7 @@ td.cpp-semana-td-hora {
 }
 
 .cpp-semana-date-trigger-wrapper:hover .cpp-semana-datepicker-icon {
-    opacity: 1 !important;
+    opacity: 1;
     transform: scale(1.1);
 }
 
@@ -725,10 +725,10 @@ td.cpp-semana-td-hora {
 }
 
 .cpp-semana-th-dia.cpp-semana-today {
-    background-color: rgba(26, 115, 232, 0.08) !important;
-    border-top: 4px solid #1a73e8 !important;
-    border-radius: 8px 8px 0 0 !important;
-    border-bottom-color: #1a73e8 !important;
+    background-color: rgba(26, 115, 232, 0.08);
+    border-top: 4px solid #1a73e8;
+    border-radius: 8px 8px 0 0;
+    border-bottom-color: #1a73e8;
     box-shadow: inset 0 1px 0 rgba(255,255,255,0.6);
 }
 
@@ -738,11 +738,11 @@ td.cpp-semana-td-hora {
 }
 
 .cpp-today-pill {
-    background-color: #1a73e8 !important;
-    color: #ffffff !important;
-    font-weight: 700 !important;
+    background-color: #1a73e8;
+    color: #ffffff;
+    font-weight: 700;
     box-shadow: 0 2px 6px rgba(26,115,232,0.35);
-    padding: 3px 12px !important;
+    padding: 3px 12px;
 }
 
 .cpp-semana-today-label {
@@ -774,9 +774,9 @@ td.cpp-semana-td-hora {
 }
 
 td.cpp-semana-today {
-    background-color: rgba(26, 115, 232, 0.02) !important;
-    border-left: 1px solid rgba(26, 115, 232, 0.12) !important;
-    border-right: 1px solid rgba(26, 115, 232, 0.12) !important;
+    background-color: rgba(26, 115, 232, 0.02);
+    border-left: 1px solid rgba(26, 115, 232, 0.12);
+    border-right: 1px solid rgba(26, 115, 232, 0.12);
 }
 
 /* --- Resaltado del Tramo / Hora Actual --- */
@@ -1144,19 +1144,19 @@ td.cpp-semana-today {
 
 /* Nuevo estilo para el botón PDF y navegación de cabecera */
 .cpp-btn-pdf {
-    background-color: #e8f0fe !important;
-    color: #1a73e8 !important;
-    border: 1px solid #d2e3fc !important;
-    font-weight: 600 !important;
-    border-radius: 20px !important;
-    padding: 0 20px !important;
-    transition: all 0.2s ease !important;
+    background-color: #e8f0fe;
+    color: #1a73e8;
+    border: 1px solid #d2e3fc;
+    font-weight: 600;
+    border-radius: 20px;
+    padding: 0 20px;
+    transition: all 0.2s ease;
 }
 
 .cpp-btn-pdf:hover {
     background-color: #1a73e8 !important;
     color: white !important;
-    box-shadow: 0 2px 6px rgba(26,115,232,0.3) !important;
+    box-shadow: 0 2px 6px rgba(26,115,232,0.3);
 }
 
 #cpp-semana-header-nav .cpp-btn-icon {

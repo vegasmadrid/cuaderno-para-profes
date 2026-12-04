@@ -319,7 +319,7 @@ body.cpp-no-text-select {
     font-weight: normal;
     font-style: italic;
     color: #5f6368;
-    background-color: #f8f9fa !important;
+    background-color: #f8f9fa;
     padding: 20px;
 }
 
