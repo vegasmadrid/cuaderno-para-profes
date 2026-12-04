@@ -509,7 +509,7 @@ button.cpp-modal-close:focus-visible { outline: 2px solid #1a73e8; outline-offse
 .cpp-form-categoria-container .cpp-color-swatches-container.cpp-category-color-swatches { margin-bottom: 10px; }
 
 .cpp-tab-nav { display: flex; border-bottom: 1px solid #e0e0e0; margin-bottom: 20px; }
-.cpp-tab-link { padding: 10px 15px; cursor: pointer; border: none; background-color: transparent; font-size: 14px; font-weight: 500; color: #5f6368; margin-bottom: -1px; border-bottom: 2px solid transparent; }
+.cpp-tab-link { padding: 10px 15px; cursor: pointer; border: none; text-decoration: none; background-color: transparent; font-size: 14px; font-weight: 500; color: #5f6368; margin-bottom: -1px; border-bottom: 2px solid transparent; }
 .cpp-tab-link.active { color: #1a73e8; border-bottom-color: #1a73e8; }
 .cpp-tab-link:hover { color: #1a73e8; }
 .cpp-tab-content { display: none; }

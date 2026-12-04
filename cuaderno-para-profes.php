@@ -20,6 +20,7 @@ define('CPP_PLUGIN_URL', plugin_dir_url(__FILE__));
 require_once CPP_PLUGIN_DIR . 'includes/utils.php';
 require_once CPP_PLUGIN_DIR . 'includes/db.php';
 require_once CPP_PLUGIN_DIR . 'includes/shortcodes.php';
+require_once CPP_PLUGIN_DIR . 'includes/assets-ajenos.php';
 require_once CPP_PLUGIN_DIR . 'includes/ajax.php';
 require_once CPP_PLUGIN_DIR . 'includes/excel-export.php'; 
 require_once CPP_PLUGIN_DIR . 'includes/excel-import.php';
