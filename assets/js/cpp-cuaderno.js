@@ -288,7 +288,7 @@
                 if (typeof actividad.nota_maxima !== 'undefined') {
                     const $notaMaxContainer = $headerContainer.find('.cpp-actividad-notamax');
                     if ($notaMaxContainer.length) {
-                        $notaMaxContainer.text(`(Sobre ${this.formatearNotaDisplay(actividad.nota_maxima)})`);
+                        $notaMaxContainer.text(`Sobre ${this.formatearNotaDisplay(actividad.nota_maxima)}`);
                     }
                 }
 
@@ -296,10 +296,12 @@
                 if ($fechaContainer.length) {
                     if (actividad.fecha_actividad) {
                         const fecha = new Date(actividad.fecha_actividad.split(' ')[0] + 'T00:00:00');
-                        const formattedDate = `${('0' + fecha.getDate()).slice(-2)}/${('0' + (fecha.getMonth() + 1)).slice(-2)}/${fecha.getFullYear()}`;
-                        $fechaContainer.text(formattedDate);
+                        const diaMes = `${('0' + fecha.getDate()).slice(-2)}/${('0' + (fecha.getMonth() + 1)).slice(-2)}`;
+                        $fechaContainer.text(diaMes);
+                        $fechaContainer.closest('.cpp-actividad-meta').attr('title', `${diaMes}/${fecha.getFullYear()}`);
                     } else {
                         $fechaContainer.text('');
+                        $fechaContainer.closest('.cpp-actividad-meta').removeAttr('title');
                     }
                 }
 
@@ -925,11 +927,11 @@
 
             if (sortOrder === 'nombre') {
                 $button.html(icons.nombre);
-                $button.attr('title', 'Ordenado por Nombre (clic para cambiar a Apellidos)');
+                $button.attr({ 'data-tip': 'Ordenado por nombre (cambiar a apellidos)', 'aria-label': 'Ordenado por nombre (cambiar a apellidos)' }).removeAttr('title');
                 $button.attr('data-sort', 'nombre');
             } else {
                 $button.html(icons.apellidos);
-                $button.attr('title', 'Ordenado por Apellidos (clic para cambiar a Nombre)');
+                $button.attr({ 'data-tip': 'Ordenado por apellidos (cambiar a nombre)', 'aria-label': 'Ordenado por apellidos (cambiar a nombre)' }).removeAttr('title');
                 $button.attr('data-sort', 'apellidos');
             }
         },

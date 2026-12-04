@@ -13,6 +13,7 @@ defined('ABSPATH') or die('Acceso no permitido');
 $ajax_handlers_dir = CPP_PLUGIN_DIR . 'includes/ajax-handlers/';
 
 // Los que ya hemos creado:
+require_once CPP_PLUGIN_DIR . 'includes/cuaderno-toolbar.php';
 require_once $ajax_handlers_dir . 'ajax-evaluaciones.php';
 require_once $ajax_handlers_dir . 'ajax-clases.php';
 require_once $ajax_handlers_dir . 'ajax-alumnos.php';

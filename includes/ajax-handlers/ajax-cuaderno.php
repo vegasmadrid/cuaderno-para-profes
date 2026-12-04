@@ -148,57 +148,7 @@ function cpp_ajax_cargar_cuaderno_clase() {
             <thead>
                 <tr>
                     <th class="cpp-cuaderno-th-alumno">
-                        <div class="cpp-a1-controls-container">
-                            <div class="cpp-a1-row cpp-a1-row-top">
-                                <button class="cpp-btn-icon active" id="cpp-a1-pin-alumno-btn" title="Fijar/Desfijar columna Alumnos">
-                                    <svg class="cpp-icon-pin" xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="currentColor"><path d="M16 9V4h1c.55 0 1-.45 1-1s-.45-1-1-1H7c-.55 0-1 .45-1 1s.45 1 1 1h1v5c0 1.66-1.34 3-3 3v2h5.97v7l1 1 1-1v-7H19v-2c-1.66 0-3-1.34-3-3z"/></svg>
-                                </button>
-                                <button class="cpp-btn-icon" id="cpp-a1-sort-students-btn" title="Ordenar Alumnos" data-sort="<?php echo esc_attr($sort_order); ?>">
-                                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="currentColor"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z"/></svg>
-                                </button>
-                                <button class="cpp-btn-icon" id="cpp-a1-take-attendance-btn" title="Pasar Lista">
-                                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="currentColor"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M20 3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H4V5h16v14zM18 7H6v2h12V7zm-4.03 7.47l-1.41-1.41-4.03 4.03-1.48-1.48L6 17.02l2.88 2.88L13.97 14.5l-1.41-1.41-2.59 2.58z"/></svg>
-                                </button>
-                                <?php if ($evaluacion_activa_id !== 'final'): ?>
-                                <button class="cpp-btn-icon cpp-btn-icon-danger" id="cpp-a1-direct-absence-btn" title="Ausencia Directa (Poner X y falta en asistencia)">
-                                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="currentColor"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41z"/></svg>
-                                </button>
-                                <?php endif; ?>
-                            </div>
-                            <div class="cpp-a1-row cpp-a1-row-bottom">
-                                <?php if ($evaluacion_activa_id !== 'final'): ?>
-                                <button class="cpp-btn-icon" id="cpp-a1-symbol-palette-btn" title="Insertar Símbolo">
-                                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="currentColor"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M18 4H6v2l6.5 6L6 18v2h12v-3h-7l5-5-5-5h7z"/></svg>
-                                </button>
-                                <?php endif; ?>
-                                <button class="cpp-btn-icon" id="cpp-a1-download-excel-btn" title="Descargar Excel">
-                                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="currentColor"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
-                                </button>
-                                <?php if ($evaluacion_activa_id !== 'final'): ?>
-                                <button class="cpp-btn-icon cpp-btn-icon-primary" id="cpp-a1-add-activity-btn" title="Añadir Actividad">
-                                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="currentColor"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
-                                </button>
-                                <?php endif; ?>
-                                <?php if ($evaluacion_activa_id === 'final'): ?>
-                                <button class="cpp-btn-icon" id="cpp-manage-final-grade-evals-btn" data-clase-id="<?php echo esc_attr($clase_id); ?>" title="Configurar Evaluaciones para la Media">
-                                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="currentColor"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg>
-                                </button>
-                                <?php endif; ?>
-                            </div>
-                            <div class="cpp-a1-row cpp-a1-row-pendientes">
-                                <button type="button" class="cpp-btn-pendientes<?php echo $total_pendientes === 0 ? ' is-completo' : ''; ?>" id="cpp-a1-pending-grades-btn" data-total="<?php echo esc_attr($total_pendientes); ?>" title="<?php echo $evaluacion_activa_id === 'final' ? 'Ver las notas que faltan en todas las evaluaciones' : 'Ver las notas que faltan en esta evaluación'; ?>">
-                                    <span class="dashicons dashicons-list-view" aria-hidden="true"></span>
-                                    <span class="cpp-btn-pendientes-texto">Pendientes</span>
-                                    <span class="cpp-btn-pendientes-badge" aria-label="<?php echo esc_attr($total_pendientes . ' notas pendientes'); ?>"><?php echo $total_pendientes === 0 ? '✓' : esc_html($total_pendientes); ?></span>
-                                </button>
-                                <?php if ($evaluacion_activa_id !== 'final' && !empty($actividades_raw)): ?>
-                                <button type="button" class="cpp-btn-huecos" id="cpp-a1-huecos-btn" aria-pressed="false" title="Resaltar en amarillo las celdas vacías y filtrar por alumno">
-                                    <span class="dashicons dashicons-search" aria-hidden="true"></span>
-                                    <span>Huecos</span>
-                                </button>
-                                <?php endif; ?>
-                            </div>
-                        </div>
+                        <?php echo cpp_render_cuaderno_toolbar(['modo' => 'evaluacion', 'sort_order' => $sort_order, 'total_pendientes' => $total_pendientes, 'tiene_actividades' => !empty($actividades_raw), 'clase_id' => $clase_id]); ?>
                     </th>
                     <?php if (empty($actividades_raw)): ?>
                         <th class="cpp-cuaderno-th-no-actividades">No hay actividades en esta evaluación.</th>
@@ -234,11 +184,11 @@ function cpp_ajax_cargar_cuaderno_clase() {
                                         title="Editar Actividad: <?php echo esc_attr($actividad['nombre_actividad']); ?>">
                                     <?php echo esc_html($actividad['nombre_actividad']); ?>
                                 </div>
-                                <div class="cpp-actividad-notamax" style="color: <?php echo esc_attr($contrasting_text_color); ?>;">(Sobre <?php echo cpp_formatear_nota_display($actividad['nota_maxima']); ?>)</div>
                                 <?php if ($has_valid_criterion): ?>
                                     <div class="cpp-actividad-categoria" style="color: <?php echo esc_attr($contrasting_text_color); ?>;"><?php echo $display_crit_name; ?></div>
                                 <?php endif; ?>
-                                <div class="cpp-actividad-fecha" style="color: <?php echo esc_attr($contrasting_text_color); ?>;"><?php if($actividad['fecha_actividad']) echo esc_html(date('d/m/Y', strtotime($actividad['fecha_actividad']))); ?></div>
+                                <?php $fecha_completa = $actividad['fecha_actividad'] ? date('d/m/Y', strtotime($actividad['fecha_actividad'])) : ''; ?>
+                                <div class="cpp-actividad-meta"<?php echo $fecha_completa ? ' title="' . esc_attr($fecha_completa) . '"' : ''; ?>><span class="cpp-actividad-notamax" style="color: <?php echo esc_attr($contrasting_text_color); ?>;">Sobre <?php echo cpp_formatear_nota_display($actividad['nota_maxima']); ?></span><span class="cpp-actividad-fecha" style="color: <?php echo esc_attr($contrasting_text_color); ?>;"><?php if ($fecha_completa) echo esc_html(date('d/m', strtotime($actividad['fecha_actividad']))); ?></span></div>
                             </th>
                         <?php endforeach; ?>
                     <?php endif; ?>
@@ -722,32 +672,7 @@ function cpp_ajax_cargar_vista_final() {
             <thead>
                 <tr>
                     <th class="cpp-cuaderno-th-alumno">
-                        <div class="cpp-a1-controls-container">
-                            <div class="cpp-a1-row cpp-a1-row-top">
-                                <button class="cpp-btn-icon" id="cpp-a1-sort-students-btn" title="Ordenar Alumnos" data-sort="<?php echo esc_attr($sort_order); ?>">
-                                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="currentColor"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M3 18h6v-2H3v2zM3 6v2h18V6H3zm0 7h12v-2H3v2z"/></svg>
-                                </button>
-                                <button class="cpp-btn-icon" id="cpp-a1-take-attendance-btn" title="Pasar Lista">
-                                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="currentColor"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M20 3H4c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H4V5h16v14zM18 7H6v2h12V7zm-4.03 7.47l-1.41-1.41-4.03 4.03-1.48-1.48L6 17.02l2.88 2.88L13.97 14.5l-1.41-1.41-2.59 2.58z"/></svg>
-                                </button>
-                            </div>
-                            <div class="cpp-a1-row cpp-a1-row-bottom">
-                                <button class="cpp-btn-icon" id="cpp-a1-download-excel-btn" title="Descargar Excel">
-                                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="currentColor"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
-                                </button>
-                                <button class="cpp-btn-icon" id="cpp-manage-final-grade-evals-btn" data-clase-id="<?php echo esc_attr($clase_id); ?>" title="Configurar Evaluaciones para la Media">
-                                    <svg xmlns="http://www.w3.org/2000/svg" height="24px" viewBox="0 0 24 24" width="24px" fill="currentColor"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M3 17v2h6v-2H3zM3 5v2h10V5H3zm10 16v-2h8v-2h-8v-2h-2v6h2zM7 9v2H3v2h4v2h2V9H7zm14 4v-2H11v2h10zm-6-4h2V7h4V5h-4V3h-2v6z"/></svg>
-                                </button>
-                            </div>
-                            <?php $total_pendientes_final = cpp_contar_notas_pendientes($clase_id, $user_id, null, $alumnos); ?>
-                            <div class="cpp-a1-row cpp-a1-row-pendientes">
-                                <button type="button" class="cpp-btn-pendientes<?php echo $total_pendientes_final === 0 ? ' is-completo' : ''; ?>" id="cpp-a1-pending-grades-btn" data-total="<?php echo esc_attr($total_pendientes_final); ?>" title="Ver las notas que faltan en todas las evaluaciones">
-                                    <span class="dashicons dashicons-list-view" aria-hidden="true"></span>
-                                    <span class="cpp-btn-pendientes-texto">Pendientes</span>
-                                    <span class="cpp-btn-pendientes-badge" aria-label="<?php echo esc_attr($total_pendientes_final . ' notas pendientes'); ?>"><?php echo $total_pendientes_final === 0 ? '✓' : esc_html($total_pendientes_final); ?></span>
-                                </button>
-                            </div>
-                        </div>
+                        <?php echo cpp_render_cuaderno_toolbar(['modo' => 'final', 'sort_order' => $sort_order, 'total_pendientes' => cpp_contar_notas_pendientes($clase_id, $user_id, null, $alumnos), 'clase_id' => $clase_id]); ?>
                     </th>
                     <?php foreach ($evaluaciones_a_mostrar as $evaluacion): ?>
                         <th class="cpp-cuaderno-th-actividad" data-evaluacion-id="<?php echo esc_attr($evaluacion['id']); ?>" title="Ver la <?php echo esc_attr($evaluacion['nombre_evaluacion']); ?>">
@@ -825,7 +750,7 @@ function cpp_ajax_cargar_vista_final() {
         'base_nota_final' => $base_nota_final_clase,
         'nota_aprobado' => floatval($clase_db_arr['nota_aprobado']),
         'has_students' => !empty($alumnos),
-        'total_pendientes' => $total_pendientes_final,
+        'total_pendientes' => null,
         'debug' => [
             'db_save_status' => $db_save_status,
             'db_current_sort' => isset($clase_db_arr['orden_alumnos_predeterminado']) ? $clase_db_arr['orden_alumnos_predeterminado'] : 'undefined',

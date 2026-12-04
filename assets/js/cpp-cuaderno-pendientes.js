@@ -897,8 +897,92 @@
         }
     };
 
+    /* ------------------------------------------------------------------
+     * Menú "Más" de la barra del cuaderno (celda A1)
+     * ------------------------------------------------------------------ */
+
+    cpp.cuadernoToolbar = {
+        $menu: () => $('#cpp-cuaderno-contenido .cpp-a1-menu'),
+        $boton: () => $('#cpp-a1-menu-mas'),
+
+        init: function () {
+            const self = this;
+            const $doc = $(document);
+
+            $doc.on('click', '#cpp-a1-menu-mas', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                self.$menu().is('[hidden]') ? self.abrir() : self.cerrar();
+            });
+
+            // Las entradas que repiten una herramienta pulsan el botón original.
+            $doc.on('click', '.cpp-a1-menu-item[data-accion]', function (e) {
+                e.preventDefault();
+                e.stopPropagation();
+                const destino = $(this).data('accion');
+                self.cerrar(false);
+                $(destino).first().trigger('click');
+            });
+            // Fijar columna y Excel tienen sus propios manejadores: solo cerramos el menú.
+            $doc.on('click', '.cpp-a1-menu-item[id]', function () {
+                setTimeout(() => self.cerrar(false), 0);
+            });
+
+            $doc.on('click', function (e) {
+                if (!$(e.target).closest('.cpp-a1-menu, #cpp-a1-menu-mas').length) self.cerrar(false);
+            });
+            $doc.on('keydown', '.cpp-a1-menu', function (e) {
+                const $items = self.$menu().find('.cpp-a1-menu-item');
+                const i = $items.index(document.activeElement);
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    self.cerrar(true);
+                } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    const n = $items.length;
+                    $items.eq(((i < 0 ? -1 : i) + (e.key === 'ArrowDown' ? 1 : -1) + n) % n).trigger('focus');
+                } else if (e.key === 'Tab') {
+                    self.cerrar(false);
+                }
+            });
+            $(window).on('resize', () => self.cerrar(false));
+            // Al desplazar la tabla o la página el menú se quedaría descolocado: se cierra (salvo si se desplaza el propio menú).
+            document.addEventListener('scroll', (e) => {
+                if (e.target instanceof Element && e.target.closest('.cpp-a1-menu')) return;
+                self.cerrar(false);
+            }, true);
+        },
+
+        abrir: function () {
+            const $menu = this.$menu();
+            const $btn = this.$boton();
+            if (!$menu.length || !$btn.length) return;
+            $menu.prop('hidden', false);
+            // Posición fija bajo el botón, sin salirse de la pantalla
+            const r = $btn[0].getBoundingClientRect();
+            const ancho = $menu.outerWidth();
+            const alto = $menu.outerHeight();
+            let left = Math.min(r.left, window.innerWidth - ancho - 8);
+            let top = r.bottom + 6;
+            if (top + alto > window.innerHeight - 8) top = Math.max(8, r.top - alto - 6);
+            $menu.css({ left: Math.max(8, left) + 'px', top: top + 'px' });
+            $btn.attr('aria-expanded', 'true');
+            $menu.find('.cpp-a1-menu-item').first().trigger('focus');
+        },
+
+        cerrar: function (devolverFoco) {
+            const $menu = this.$menu();
+            if (!$menu.length || $menu.is('[hidden]')) return;
+            $menu.prop('hidden', true);
+            this.$boton().attr('aria-expanded', 'false');
+            if (devolverFoco) this.$boton().trigger('focus');
+        }
+    };
+
     $(function () {
         cpp.pendientes.init();
         cpp.huecos.init();
+        cpp.cuadernoToolbar.init();
     });
 })(jQuery);
