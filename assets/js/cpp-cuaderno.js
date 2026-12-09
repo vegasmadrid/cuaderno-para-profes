@@ -296,9 +296,11 @@
                 if ($fechaContainer.length) {
                     if (actividad.fecha_actividad) {
                         const fecha = new Date(actividad.fecha_actividad.split(' ')[0] + 'T00:00:00');
+                        const diasSemana = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
                         const diaMes = `${('0' + fecha.getDate()).slice(-2)}/${('0' + (fecha.getMonth() + 1)).slice(-2)}`;
-                        $fechaContainer.text(diaMes);
-                        $fechaContainer.closest('.cpp-actividad-meta').attr('title', `${diaMes}/${fecha.getFullYear()}`);
+                        const diaSemana = diasSemana[fecha.getDay()];
+                        $fechaContainer.text(`${diaSemana} ${diaMes}`);
+                        $fechaContainer.closest('.cpp-actividad-meta').attr('title', `${diaSemana} ${diaMes}/${fecha.getFullYear()}`);
                     } else {
                         $fechaContainer.text('');
                         $fechaContainer.closest('.cpp-actividad-meta').removeAttr('title');

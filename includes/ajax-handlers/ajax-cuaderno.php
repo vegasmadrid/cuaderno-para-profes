@@ -187,8 +187,13 @@ function cpp_ajax_cargar_cuaderno_clase() {
                                 <?php if ($has_valid_criterion): ?>
                                     <div class="cpp-actividad-categoria" style="color: <?php echo esc_attr($contrasting_text_color); ?>;"><?php echo $display_crit_name; ?></div>
                                 <?php endif; ?>
-                                <?php $fecha_completa = $actividad['fecha_actividad'] ? date('d/m/Y', strtotime($actividad['fecha_actividad'])) : ''; ?>
-                                <div class="cpp-actividad-meta"<?php echo $fecha_completa ? ' title="' . esc_attr($fecha_completa) . '"' : ''; ?>><span class="cpp-actividad-notamax" style="color: <?php echo esc_attr($contrasting_text_color); ?>;">Sobre <?php echo cpp_formatear_nota_display($actividad['nota_maxima']); ?></span><span class="cpp-actividad-fecha" style="color: <?php echo esc_attr($contrasting_text_color); ?>;"><?php if ($fecha_completa) echo esc_html(date('d/m', strtotime($actividad['fecha_actividad']))); ?></span></div>
+                                <?php
+                                $cpp_dias_semana = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+                                $cpp_ts_fecha = $actividad['fecha_actividad'] ? strtotime($actividad['fecha_actividad']) : false;
+                                $cpp_dia_semana = $cpp_ts_fecha ? $cpp_dias_semana[(int) date('w', $cpp_ts_fecha)] . ' ' : '';
+                                $fecha_completa = $cpp_ts_fecha ? $cpp_dia_semana . date('d/m/Y', $cpp_ts_fecha) : '';
+                                ?>
+                                <div class="cpp-actividad-meta"<?php echo $fecha_completa ? ' title="' . esc_attr($fecha_completa) . '"' : ''; ?>><span class="cpp-actividad-notamax" style="color: <?php echo esc_attr($contrasting_text_color); ?>;">Sobre <?php echo cpp_formatear_nota_display($actividad['nota_maxima']); ?></span><span class="cpp-actividad-fecha" style="color: <?php echo esc_attr($contrasting_text_color); ?>;"><?php if ($fecha_completa) echo esc_html($cpp_dia_semana . date('d/m', $cpp_ts_fecha)); ?></span></div>
                             </th>
                         <?php endforeach; ?>
                     <?php endif; ?>
