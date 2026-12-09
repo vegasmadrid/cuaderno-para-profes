@@ -873,7 +873,11 @@
                     return;
                 }
                 $(destino).trigger('focus').trigger('select');
-                destino.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+                if (cpp.cuaderno && cpp.cuaderno.asegurarCeldaVisible) {
+                    cpp.cuaderno.asegurarCeldaVisible(destino, true);
+                } else {
+                    destino.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+                }
             };
             enfocar(40);
             return true;

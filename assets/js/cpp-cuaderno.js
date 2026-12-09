@@ -793,6 +793,32 @@
                 self.highlightCrosshair(this);
             });
 
+            // --- Scroll automático al moverse por las notas ---
+            // Con teclado se deja ver también la siguiente columna; con ratón solo se corrige si la celda queda tapada.
+            $document.on('mousedown', '.cpp-cuaderno-tabla .cpp-input-nota', function() { self.focoPorRaton = true; });
+            $document.on('focusin', '.cpp-cuaderno-tabla .cpp-input-nota', function() {
+                const input = this;
+                const anticipar = !self.focoPorRaton;
+                self.focoPorRaton = false;
+                window.requestAnimationFrame(function() { self.asegurarCeldaVisible(input, anticipar); });
+            });
+
+            // La rueda del ratón sobre la cabecera de actividades desplaza la tabla en horizontal.
+            if (!self.ruedaCabeceraRegistrada) {
+                self.ruedaCabeceraRegistrada = true;
+                document.addEventListener('wheel', function(e) {
+                    if (e.shiftKey || e.ctrlKey || !e.target || !e.target.closest) return;
+                    const th = e.target.closest('.cpp-cuaderno-tabla thead th.cpp-cuaderno-th-actividad');
+                    if (!th) return;
+                    const wrapper = th.closest('.cpp-cuaderno-tabla-wrapper');
+                    if (!wrapper || wrapper.scrollWidth <= wrapper.clientWidth) return;
+                    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+                    const factor = e.deltaMode === 1 ? 40 : (e.deltaMode === 2 ? wrapper.clientWidth : 1);
+                    e.preventDefault();
+                    wrapper.scrollLeft += e.deltaY * factor;
+                }, { passive: false });
+            }
+
             $document.on('mouseleave focusout', '.cpp-cuaderno-tabla .cpp-cuaderno-td-nota', function(e) {
                 // If focus moves to another input, focusin on new input will re-trigger
                 if (e.type === 'mouseleave' && $(document.activeElement).hasClass('cpp-input-nota')) {
@@ -1276,7 +1302,113 @@
                 }
             });
         },
-        manejarNavegacionTablaNotas: function(e) { if (cpp.huecos && cpp.huecos.manejarTecla(this, e)) { return; } const $thisInput = $(this); const $td = $thisInput.closest('td'); const $tr = $td.closest('tr'); let $nextCell; if (e.key === 'Enter') { e.preventDefault(); cpp.cuaderno.guardarNotaDesdeInput.call(this, e, function(isValid, wasSaved) { if (isValid) { $nextCell = $tr.next('tr').find(`td:eq(${$td.index()})`); if ($nextCell && $nextCell.length) { $nextCell.find('input.cpp-input-nota').focus().select(); } } }); } else if (e.key === 'Tab') { e.preventDefault(); cpp.cuaderno.guardarNotaDesdeInput.call(this, e, function(isValid, wasSaved) { if (isValid) { if (e.shiftKey) { $nextCell = $td.prevAll('td:has(input.cpp-input-nota)').first(); if (!$nextCell.length) { $nextCell = $tr.prev('tr').find('td:has(input.cpp-input-nota)').last(); } } else { $nextCell = $td.nextAll('td:has(input.cpp-input-nota)').first(); if (!$nextCell.length) { $nextCell = $tr.next('tr').find('td:has(input.cpp-input-nota)').first(); } } if ($nextCell && $nextCell.length) { $nextCell.find('input.cpp-input-nota').focus().select(); } } }); } else if (e.key === 'ArrowUp') { e.preventDefault(); $nextCell = $tr.prev('tr').find(`td:eq(${$td.index()})`); if ($nextCell.length) $nextCell.find('input.cpp-input-nota').focus().select(); } else if (e.key === 'ArrowDown') { e.preventDefault(); $nextCell = $tr.next('tr').find(`td:eq(${$td.index()})`); if ($nextCell.length) $nextCell.find('input.cpp-input-nota').focus().select(); } else if (e.key === 'ArrowLeft') { if (this.selectionStart === 0 && this.selectionEnd === 0) { e.preventDefault(); $nextCell = $td.prevAll('td:has(input.cpp-input-nota)').first(); if ($nextCell.length) $nextCell.find('input.cpp-input-nota').focus().select(); } } else if (e.key === 'ArrowRight') { if (this.selectionStart === this.value.length && this.selectionEnd === this.value.length) { e.preventDefault(); $nextCell = $td.nextAll('td:has(input.cpp-input-nota)').first(); if ($nextCell.length) $nextCell.find('input.cpp-input-nota').focus().select(); } } else if (e.key === 'Escape') { $thisInput.val($thisInput.data('original-nota') || ''); cpp.cuaderno.limpiarErrorNotaInput(this); $thisInput.blur(); cpp.cuaderno.clearCellSelection(); } },
+        manejarNavegacionTablaNotas: function(e) {
+            if (cpp.huecos && cpp.huecos.manejarTecla(this, e)) { return; }
+            const self = cpp.cuaderno;
+            const $thisInput = $(this);
+            const $td = $thisInput.closest('td');
+            const $tr = $td.closest('tr');
+            const colIndex = $td.index();
+            const enfocar = ($celda) => {
+                if ($celda && $celda.length) { $celda.find('input.cpp-input-nota').first().focus().select(); return true; }
+                return false;
+            };
+            const celdaEnFila = ($fila, indice) => $fila.find(`td:eq(${indice})`).filter(':has(input.cpp-input-nota)');
+            const filasConNotas = () => $tr.closest('tbody').children('tr').filter(':has(input.cpp-input-nota)');
+            const atajo = e.ctrlKey || e.metaKey;
+
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const haciaArriba = e.shiftKey;
+                self.guardarNotaDesdeInput.call(this, e, function(isValid) {
+                    if (!isValid) return;
+                    const $fila = haciaArriba ? $tr.prevAll('tr:has(input.cpp-input-nota)').first() : $tr.nextAll('tr:has(input.cpp-input-nota)').first();
+                    if (enfocar(celdaEnFila($fila, colIndex))) return;
+                    // Fin de la columna: saltar a la siguiente (o anterior) actividad, empezando por arriba (o por abajo).
+                    const $otraCelda = haciaArriba ? $td.prevAll('td:has(input.cpp-input-nota)').first() : $td.nextAll('td:has(input.cpp-input-nota)').first();
+                    if (!$otraCelda.length) return;
+                    const $filas = filasConNotas();
+                    enfocar(celdaEnFila(haciaArriba ? $filas.last() : $filas.first(), $otraCelda.index()));
+                });
+            } else if (e.key === 'Tab') {
+                e.preventDefault();
+                self.guardarNotaDesdeInput.call(this, e, function(isValid) {
+                    if (!isValid) return;
+                    let $nextCell;
+                    if (e.shiftKey) {
+                        $nextCell = $td.prevAll('td:has(input.cpp-input-nota)').first();
+                        if (!$nextCell.length) { $nextCell = $tr.prev('tr').find('td:has(input.cpp-input-nota)').last(); }
+                    } else {
+                        $nextCell = $td.nextAll('td:has(input.cpp-input-nota)').first();
+                        if (!$nextCell.length) { $nextCell = $tr.next('tr').find('td:has(input.cpp-input-nota)').first(); }
+                    }
+                    enfocar($nextCell);
+                });
+            } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                e.preventDefault();
+                let $fila;
+                if (atajo) {
+                    const $filas = filasConNotas();
+                    $fila = e.key === 'ArrowUp' ? $filas.first() : $filas.last();
+                } else {
+                    $fila = e.key === 'ArrowUp' ? $tr.prev('tr') : $tr.next('tr');
+                }
+                enfocar(celdaEnFila($fila, colIndex));
+            } else if (e.key === 'ArrowLeft') {
+                if (atajo) { e.preventDefault(); enfocar($tr.find('td:has(input.cpp-input-nota)').first()); }
+                else if (this.selectionStart === 0 && this.selectionEnd === 0) { e.preventDefault(); enfocar($td.prevAll('td:has(input.cpp-input-nota)').first()); }
+            } else if (e.key === 'ArrowRight') {
+                if (atajo) { e.preventDefault(); enfocar($tr.find('td:has(input.cpp-input-nota)').last()); }
+                else if (this.selectionStart === this.value.length && this.selectionEnd === this.value.length) { e.preventDefault(); enfocar($td.nextAll('td:has(input.cpp-input-nota)').first()); }
+            } else if (e.key === 'Escape') {
+                $thisInput.val($thisInput.data('original-nota') || '');
+                self.limpiarErrorNotaInput(this);
+                $thisInput.blur();
+                self.clearCellSelection();
+            }
+        },
+
+        /**
+         * Desplaza la tabla para que la celda enfocada se vea entera, sin quedar tapada por las
+         * columnas fijas (Alumno a la izquierda, Nota final a la derecha) ni por la cabecera.
+         * Con "anticipar" deja además visible la columna/fila siguiente, para ver hacia dónde se avanza.
+         */
+        asegurarCeldaVisible: function(input, anticipar) {
+            const wrapper = input && input.closest ? input.closest('.cpp-cuaderno-tabla-wrapper') : null;
+            const td = input && input.closest ? input.closest('td') : null;
+            if (!wrapper || !td) return;
+            const tr = td.parentElement;
+            const esFija = (el) => !!el && window.getComputedStyle(el).position === 'sticky';
+            const wr = wrapper.getBoundingClientRect();
+            const cr = td.getBoundingClientRect();
+
+            // --- Horizontal ---
+            let izq = wr.left + wrapper.clientLeft;
+            let der = izq + wrapper.clientWidth;
+            const tdAlumno = tr.querySelector('td.cpp-cuaderno-td-alumno');
+            if (esFija(tdAlumno)) izq = Math.max(izq, tdAlumno.getBoundingClientRect().right);
+            const tdFinal = tr.querySelector('td.cpp-cuaderno-td-final');
+            if (esFija(tdFinal)) der = Math.min(der, tdFinal.getBoundingClientRect().left);
+            const margenX = anticipar ? Math.max(0, Math.min(cr.width, ((der - izq) - cr.width) / 2)) : 0;
+            let dx = 0;
+            if (cr.right + margenX > der) dx = cr.right + margenX - der;
+            if (cr.left - dx - margenX < izq) dx = cr.left - margenX - izq;
+            if (dx) wrapper.scrollLeft += dx;
+
+            // --- Vertical (la propia tabla si tiene scroll; si no, la página) ---
+            const scrollInterno = wrapper.scrollHeight > wrapper.clientHeight + 1;
+            let arriba = scrollInterno ? wr.top + wrapper.clientTop : 0;
+            let abajo = scrollInterno ? arriba + wrapper.clientHeight : window.innerHeight;
+            const primerTh = wrapper.querySelector('thead th');
+            if (scrollInterno && esFija(primerTh)) arriba = Math.max(arriba, wrapper.querySelector('thead').getBoundingClientRect().bottom);
+            const margenY = anticipar ? Math.max(0, Math.min(cr.height, ((abajo - arriba) - cr.height) / 2)) : 0;
+            let dy = 0;
+            if (cr.bottom + margenY > abajo) dy = cr.bottom + margenY - abajo;
+            if (cr.top - dy - margenY < arriba) dy = cr.top - margenY - arriba;
+            if (dy) {
+                if (scrollInterno) { wrapper.scrollTop += dy; } else { window.scrollBy(0, dy); }
+            }
+        },
         clearCellSelection: function() { $('.cpp-input-nota.cpp-cell-selected').removeClass('cpp-cell-selected'); this.currentSelectedInputs = []; },
         updateSelectionRange: function(startInputDom, currentInputDom) { $('.cpp-input-nota.cpp-cell-selected').removeClass('cpp-cell-selected'); this.currentSelectedInputs = []; const $startTd = $(startInputDom).closest('td'); const $currentTd = $(currentInputDom).closest('td'); const $startTr = $startTd.closest('tr'); const $currentTr = $currentTd.closest('tr'); const allTrs = $('.cpp-cuaderno-tabla tbody tr:visible'); const startRowIndex = allTrs.index($startTr); const currentRowIndex = allTrs.index($currentTr); const startColRelIndex = $startTr.find('td.cpp-cuaderno-td-nota').index($startTd.filter('.cpp-cuaderno-td-nota')); const currentColRelIndex = $currentTr.find('td.cpp-cuaderno-td-nota').index($currentTd.filter('.cpp-cuaderno-td-nota')); if (startRowIndex === -1 || currentRowIndex === -1 || startColRelIndex === -1 || currentColRelIndex === -1) { $(startInputDom).addClass('cpp-cell-selected'); this.currentSelectedInputs.push(startInputDom); return; } const minRow = Math.min(startRowIndex, currentRowIndex); const maxRow = Math.max(startRowIndex, currentRowIndex); const minColRel = Math.min(startColRelIndex, currentColRelIndex); const maxColRel = Math.max(startColRelIndex, currentColRelIndex); for (let r = minRow; r <= maxRow; r++) { const $row = $(allTrs[r]); const $tdsInRow = $row.find('td.cpp-cuaderno-td-nota'); for (let c = minColRel; c <= maxColRel; c++) { if (c < $tdsInRow.length) { const $td = $($tdsInRow[c]); const $inputInCell = $td.find('.cpp-input-nota'); if ($inputInCell.length) { $inputInCell.addClass('cpp-cell-selected'); this.currentSelectedInputs.push($inputInCell[0]); } } } } },
         handleCellMouseDown: function(e) { const clickedInput = this; const self = cpp.cuaderno; if (e.shiftKey && self.selectionStartCellInput) { self.updateSelectionRange(self.selectionStartCellInput, clickedInput); e.preventDefault(); } else { if (self.currentSelectedInputs.length > 1 || (self.currentSelectedInputs.length === 1 && self.currentSelectedInputs[0] !== clickedInput)) { self.clearCellSelection(); } self.selectionStartCellInput = clickedInput; if (!$(clickedInput).hasClass('cpp-cell-selected')) { if (!(self.currentSelectedInputs.length === 1 && self.currentSelectedInputs[0] === clickedInput)) { self.clearCellSelection(); } $(clickedInput).addClass('cpp-cell-selected'); self.currentSelectedInputs = [clickedInput]; } } let dragHasStarted = false; $(document).off('mousemove.cppCellSelection mouseup.cppCellSelection'); $(document).on('mousemove.cppCellSelection', function(moveEvent) { if (!self.selectionStartCellInput) { return; } if (!dragHasStarted) { dragHasStarted = true; self.isDraggingSelection = true; $('body').addClass('cpp-no-text-select'); } if (self.isDraggingSelection) { moveEvent.preventDefault(); let $hoveredTd = $(moveEvent.target).closest('td.cpp-cuaderno-td-nota'); if ($hoveredTd.length) { let hoveredInput = $hoveredTd.find('.cpp-input-nota')[0]; if (hoveredInput) { self.updateSelectionRange(self.selectionStartCellInput, hoveredInput); } } } }); $(document).on('mouseup.cppCellSelection', function(upEvent) { if (dragHasStarted) { $('body').removeClass('cpp-no-text-select'); } self.isDraggingSelection = false; $(document).off('mousemove.cppCellSelection mouseup.cppCellSelection'); }); },
