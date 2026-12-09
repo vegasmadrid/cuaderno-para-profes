@@ -144,6 +144,8 @@
                 }
             }
 
+            const volverACelda = (cellsToUpdate.length === 1 && cellsToUpdate[0].input === self.lastFocusedCell) ? cellsToUpdate[0].input : null;
+
             if (cellsToUpdate.length > 0) {
                 // 1. Update notes with '❌'
                 cellsToUpdate.forEach(item => {
@@ -152,7 +154,23 @@
                     const symbol = '❌';
                     const newValue = currentValue ? (currentValue + ' ' + symbol) : symbol;
                     $input.val(newValue);
-                    self.guardarNotaDesdeInput.call(item.input, { type: 'manual' }, null);
+                    // Si al pulsar el botón se estaba guardando lo escrito en la celda, esperar a que termine
+                    // para que su respuesta no borre la ❌ de la pantalla.
+                    const guardar = (intentos) => {
+                        if ($input.prop('disabled') && intentos > 0) { setTimeout(() => guardar(intentos - 1), 50); return; }
+                        $input.val(newValue);
+                        self.guardarNotaDesdeInput.call(item.input, { type: 'manual' }, function() {
+                            // Con una sola celda, devolver el cursor a ella para seguir con el tabulador.
+                            if (volverACelda === item.input) {
+                                setTimeout(function() {
+                                    const activo = document.activeElement;
+                                    const enOtraCelda = activo && activo !== item.input && $(activo).is('input, textarea, select');
+                                    if (!$input.prop('disabled') && !enOtraCelda) { $input.trigger('focus'); }
+                                }, 0);
+                            }
+                        });
+                    };
+                    guardar(60);
                 });
 
                 // 2. Register absences in attendance
@@ -799,6 +817,12 @@
             $document.on('focusin', '.cpp-cuaderno-tabla .cpp-input-nota', function() {
                 const input = this;
                 const anticipar = !self.focoPorRaton;
+                // Al llegar a una celda con el teclado (Tab, Intro, flechas…), la selección hecha antes con el
+                // ratón deja de valer: si no, botones como "Ausencia" actuarían sobre aquella celda y no sobre esta.
+                if (!self.focoPorRaton && !self.isDraggingSelection && self.currentSelectedInputs.indexOf(input) === -1) {
+                    self.clearCellSelection();
+                    self.selectionStartCellInput = input;
+                }
                 self.focoPorRaton = false;
                 window.requestAnimationFrame(function() { self.asegurarCeldaVisible(input, anticipar); });
             });
