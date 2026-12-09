@@ -534,7 +534,8 @@
                 if ($fechaContainer.length) {
                     if (actividad.fecha_actividad) {
                         const fecha = new Date(actividad.fecha_actividad.split(' ')[0] + 'T00:00:00');
-                        const formattedDate = `${('0' + fecha.getDate()).slice(-2)}/${('0' + (fecha.getMonth() + 1)).slice(-2)}/${fecha.getFullYear()}`;
+                        const diasSemana = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+                        const formattedDate = `${diasSemana[fecha.getDay()]} ${('0' + fecha.getDate()).slice(-2)}/${('0' + (fecha.getMonth() + 1)).slice(-2)}/${fecha.getFullYear()}`;
                         $fechaContainer.text(formattedDate);
                     } else {
                         $fechaContainer.text('');

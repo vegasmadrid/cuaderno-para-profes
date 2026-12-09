@@ -208,7 +208,7 @@ function cpp_ajax_cargar_cuaderno_clase() {
                                 <?php if ($has_valid_criterion): ?>
                                     <div class="cpp-actividad-categoria" style="color: <?php echo esc_attr($contrasting_text_color); ?>;"><?php echo $display_crit_name; ?></div>
                                 <?php endif; ?>
-                                <div class="cpp-actividad-fecha" style="color: <?php echo esc_attr($contrasting_text_color); ?>;"><?php if($actividad['fecha_actividad']) echo esc_html(date('d/m/Y', strtotime($actividad['fecha_actividad']))); ?></div>
+                                <div class="cpp-actividad-fecha" style="color: <?php echo esc_attr($contrasting_text_color); ?>;"><?php if($actividad['fecha_actividad']) { $cpp_ts_fecha = strtotime($actividad['fecha_actividad']); $cpp_dias_semana = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb']; echo esc_html($cpp_dias_semana[(int)date('w', $cpp_ts_fecha)] . ' ' . date('d/m/Y', $cpp_ts_fecha)); } ?></div>
                             </th>
                         <?php endforeach; ?>
                     <?php endif; ?>
