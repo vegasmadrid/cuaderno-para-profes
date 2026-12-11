@@ -1583,7 +1583,18 @@
                 const $fullscreenContainer = $('#cpp-fullscreen-tab-container');
 
                 if ($content.length && $fullscreenContent.length) {
-                    $fullscreenContent.empty();
+                    // Devolver a su sitio el panel que estuviera abierto (p. ej. el Resumen al
+                    // abrir la ficha de un alumno). Antes se hacía empty(), que BORRABA ese panel
+                    // del documento y su pestaña ya no se abría hasta recargar la página.
+                    const $originalParent = $('.cpp-main-tabs-content').first();
+                    $fullscreenContent.children().not($content).each(function() {
+                        const $child = $(this).removeClass('active');
+                        if ($originalParent.length && $child.is('.cpp-main-tab-content')) {
+                            $originalParent.append($child);
+                        } else {
+                            $child.remove();
+                        }
+                    });
                     $fullscreenContent.append($content.addClass('active'));
 
                     if (tabName !== 'semana') {

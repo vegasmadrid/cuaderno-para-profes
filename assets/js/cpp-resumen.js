@@ -17,6 +17,8 @@ class CppResumenApp {
             }
         } catch (e) { /* almacenamiento no disponible */ }
 
+        this.requestSeq = 0;
+        this.eventsBound = false;
         this.bindEvents();
     }
 
@@ -60,9 +62,20 @@ class CppResumenApp {
     // ------------------------------------------------------------------
 
     render() {
+        // El panel se mueve entre el cuaderno y la vista a pantalla completa. Si en algún
+        // momento se ha vuelto a crear o se ha quedado fuera del documento, recuperarlo
+        // (si no, la pestaña "no se abre" hasta recargar la página).
+        const actual = document.getElementById('cpp-main-tab-resumen');
+        if (actual && actual !== this.container) {
+            this.container = actual;
+            this.eventsBound = false;
+        }
         if (!this.container) {
             console.error('El contenedor para la pestaña de resumen no se ha encontrado.');
             return;
+        }
+        if (!this.eventsBound) {
+            this.bindEvents();
         }
         this.fetchResumenData();
     }
@@ -86,9 +99,24 @@ class CppResumenApp {
         data.append('clase_id', this.filters.claseId);
         data.append('evaluacion', this.filters.evaluacion);
 
-        fetch(cppFrontendData.ajaxUrl, { method: 'POST', body: data, credentials: 'same-origin' })
-            .then(response => response.json())
+        // Si se cambian los filtros rápido, solo vale la última respuesta.
+        const seq = ++this.requestSeq;
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timeout = controller ? setTimeout(() => controller.abort(), 60000) : null;
+
+        fetch(cppFrontendData.ajaxUrl, { method: 'POST', body: data, credentials: 'same-origin', signal: controller ? controller.signal : undefined })
+            .then(response => response.text().then(text => {
+                try {
+                    return JSON.parse(text);
+                } catch (e) {
+                    if (text.trim() === '-1' || text.trim() === '0' || response.status === 403) {
+                        throw new Error('La sesión ha caducado. Recarga la página para volver a entrar.');
+                    }
+                    throw new Error(`El servidor no ha respondido bien (código ${response.status}).`);
+                }
+            }))
             .then(result => {
+                if (seq !== this.requestSeq) return;
                 if (result.success) {
                     this.filters.claseId = String(result.data.filtros.claseId);
                     this.filters.evaluacion = result.data.filtros.evaluacion;
@@ -99,10 +127,20 @@ class CppResumenApp {
                 }
             })
             .catch(error => {
+                if (seq !== this.requestSeq) return;
                 console.error('Error al cargar el resumen:', error);
-                this.container.innerHTML = `<div class="cpp-resumen-container"><p class="cpp-error-message">No se pudo cargar el resumen: ${this.esc(error.message)}</p></div>`;
+                const msg = error && error.name === 'AbortError'
+                    ? 'El cálculo está tardando demasiado.'
+                    : (error && error.message) || 'Error desconocido.';
+                this.container.innerHTML = `
+                    <div class="cpp-resumen-container">
+                        <p class="cpp-error-message">No se pudo cargar el resumen: ${this.esc(msg)}</p>
+                        <button type="button" class="cpp-btn cpp-btn-primary cpp-resumen-reintentar">Reintentar</button>
+                    </div>`;
             })
             .finally(() => {
+                if (timeout) clearTimeout(timeout);
+                if (seq !== this.requestSeq) return;
                 this.container.removeAttribute('aria-busy');
             });
     }
@@ -168,7 +206,8 @@ class CppResumenApp {
                     <summary><span class="dashicons dashicons-editor-help" aria-hidden="true"></span> ¿Cómo se calcula este resumen?</summary>
                     <ul>
                         <li><strong>Evaluación en curso:</strong> en cada clase, la última evaluación que ya tiene notas.</li>
-                        <li><strong>Nota final:</strong> media de las evaluaciones elegidas para la nota final de la clase. Las evaluaciones que todavía no tienen ninguna nota no cuentan.</li>
+                        <li><strong>Nota final:</strong> media de las evaluaciones elegidas para la nota final de la clase, igual que la columna «Nota final» del cuaderno. Las evaluaciones que todavía no tienen ninguna nota numérica no cuentan (los símbolos como ❌ o ✅ no son notas), y si un alumno no tiene notas en una evaluación, esa evaluación no le cuenta a él salvo que en Ajustes hayas elegido «notas vacías = 0».</li>
+                        <li><strong>Alumnos que necesitan refuerzo:</strong> los que están por debajo del aprobado en lo que estás viendo. «A punto» = les falta medio punto o menos (sobre 10). «⚠️ Incompleta» = en una evaluación ponderada hay criterios sin ninguna nota, así que su nota puede subir al calificarlos.</li>
                         <li>Las notas se muestran en la escala de cada clase (por ejemplo, sobre 10). Si comparas clases con escalas distintas, la media global se da sobre 10.</li>
                         <li>El aprobado es el que tiene configurado cada clase. Los alumnos sin ninguna nota no cuentan como suspensos; aparecen como «sin notas».</li>
                         <li>Un alumno que está en varias clases cuenta una sola vez en «Alumnos».</li>
@@ -273,24 +312,31 @@ class CppResumenApp {
         // Agrupar por clase manteniendo el orden (más alejados del aprobado primero)
         const grupos = new Map();
         riesgo.forEach(r => {
-            if (!grupos.has(r.claseId)) grupos.set(r.claseId, { clase: r.clase, color: r.color, alumnos: [] });
+            if (!grupos.has(r.claseId)) grupos.set(r.claseId, { clase: r.clase, color: r.color, evaluacion: r.evaluacion, alumnos: [] });
             grupos.get(r.claseId).alumnos.push(r);
         });
+        const chip = (d) => d.sinNotas
+            ? `<span class="cpp-resumen-chip is-muted" title="No tiene notas en esta evaluación: no cuenta en su media">${this.esc(d.label)}: sin notas</span>`
+            : `<span class="cpp-resumen-chip ${d.suspenso ? 'is-suspenso' : ''}">${this.esc(d.label)}: ${this.num(d.nota)}</span>`;
         let html = '<div class="cpp-resumen-riesgo">';
         grupos.forEach(g => {
             html += `
                 <div class="cpp-resumen-riesgo-grupo">
-                    <h4><span class="cpp-resumen-clase-dot" style="background:${this.esc(g.color)}" aria-hidden="true"></span>${this.esc(g.clase)} <span class="cpp-resumen-muted">(${g.alumnos.length})</span></h4>
+                    <h4><span class="cpp-resumen-clase-dot" style="background:${this.esc(g.color)}" aria-hidden="true"></span>${this.esc(g.clase)} <span class="cpp-resumen-muted">(${g.alumnos.length})</span>
+                        ${g.evaluacion ? `<span class="cpp-resumen-clase-eval">${this.esc(g.evaluacion)}</span>` : ''}</h4>
                     <ul>
                         ${g.alumnos.map(a => `
                             <li>
                                 <button type="button" class="cpp-resumen-alumno-btn" data-alumno-id="${a.alumnoId}" title="Ver la ficha de ${this.esc(a.nombre)}">
                                     <span class="cpp-resumen-alumno-nombre">${this.esc(a.apellidos)}, ${this.esc(a.nombre)}</span>
+                                    ${a.cerca ? '<span class="cpp-resumen-badge is-cerca" title="Le falta medio punto o menos (sobre 10) para aprobar">A punto</span>' : ''}
+                                    ${a.incompleta ? '<span class="cpp-resumen-badge is-incompleta" title="Hay criterios sin ninguna nota: la nota puede subir al calificarlos">⚠️ Incompleta</span>' : ''}
                                     <span class="cpp-resumen-alumno-nota is-suspenso">${this.nota(a.nota, a.base)}</span>
                                 </button>
-                                ${a.detalle && a.detalle.length ? `
+                                ${(a.detalle && a.detalle.length) || (a.faltan && a.faltan.length) ? `
                                     <div class="cpp-resumen-alumno-detalle">
-                                        ${a.detalle.map(d => `<span class="cpp-resumen-chip ${d.suspenso ? 'is-suspenso' : ''}">${this.esc(d.label)}: ${this.num(d.nota)}</span>`).join('')}
+                                        ${(a.detalle || []).map(chip).join('')}
+                                        ${(a.faltan || []).map(f => `<span class="cpp-resumen-chip is-muted" title="Criterio todavía sin notas">Falta: ${this.esc(f)}</span>`).join('')}
                                     </div>` : ''}
                             </li>`).join('')}
                     </ul>
@@ -353,7 +399,8 @@ class CppResumenApp {
     // ------------------------------------------------------------------
 
     bindEvents() {
-        if (!this.container) return;
+        if (!this.container || this.eventsBound) return;
+        this.eventsBound = true;
 
         this.container.addEventListener('change', (e) => {
             if (e.target.id === 'cpp-resumen-filtro-clase') {
@@ -370,6 +417,10 @@ class CppResumenApp {
         });
 
         this.container.addEventListener('click', (e) => {
+            if (e.target.closest('.cpp-resumen-reintentar')) {
+                this.fetchResumenData();
+                return;
+            }
             const pendBtn = e.target.closest('.cpp-resumen-pendientes-btn');
             if (pendBtn) {
                 const claseId = pendBtn.dataset.claseId;

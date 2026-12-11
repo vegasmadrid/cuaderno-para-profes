@@ -6,7 +6,10 @@
 // Reglas de cálculo (para que los datos no confundan):
 //  - Las notas se muestran en la escala de cada clase (p. ej. sobre 10). Cuando se
 //    mezclan clases con escalas distintas, las medias globales se dan sobre 10.
-//  - Las evaluaciones sin ninguna nota no cuentan en la media final.
+//  - Las evaluaciones sin ninguna nota numérica no cuentan en la media final (los
+//    símbolos como ❌ o ✅ no son notas). Si un alumno concreto no tiene notas en una
+//    evaluación, esa evaluación no le cuenta a él (salvo con la política "vacías = 0").
+//  - Se usa exactamente el mismo cálculo que la columna "Nota final" del cuaderno.
 //  - Los alumnos sin ninguna nota no cuentan como suspensos: aparecen como "sin notas".
 //  - El aprobado es el configurado en cada clase.
 //  - Un alumno que está en varias clases cuenta una sola vez en "Alumnos".
@@ -253,25 +256,35 @@ function cpp_ajax_get_resumen_data() {
             } else {
                 $fila['suspensos']++;
                 // Detalle del alumno en riesgo
+                // Detalle: de dónde sale la nota, para que coincida con lo que se ve en el cuaderno.
                 $detalle = [];
+                $faltan = [];
                 if ($modo === 'final' && !empty($res['evaluaciones_detalle'])) {
                     foreach ($res['evaluaciones_detalle'] as $ed) {
-                        if (!$ed['has_grades']) { continue; }
+                        $label_ev = isset($nombres_eval[$ed['evaluacion_id']]) ? $nombres_eval[$ed['evaluacion_id']] : 'Evaluación';
+                        if (empty($ed['cuenta'])) {
+                            $detalle[] = ['label' => $label_ev, 'nota' => null, 'suspenso' => false, 'sinNotas' => true];
+                            continue;
+                        }
                         $nota_ev = round(($ed['nota_0_100'] / 100) * $base, 2);
                         $detalle[] = [
-                            'label' => isset($nombres_eval[$ed['evaluacion_id']]) ? $nombres_eval[$ed['evaluacion_id']] : 'Evaluación',
+                            'label' => $label_ev,
                             'nota' => $nota_ev,
                             'suspenso' => $nota_ev < $aprobado,
                         ];
                     }
-                } elseif (!empty($res['criterios_detalle'])) {
-                    foreach ($res['criterios_detalle'] as $cd) {
+                } elseif ($modo === 'evaluacion') {
+                    foreach ((array) (isset($res['criterios_detalle']) ? $res['criterios_detalle'] : []) as $cd) {
                         $nota_cd = round(($cd['nota_0_100'] / 100) * $base, 2);
                         if ($nota_cd < $aprobado) {
                             $detalle[] = ['label' => $cd['nombre'], 'nota' => $nota_cd, 'suspenso' => true];
                         }
                     }
+                    if (!empty($res['is_incomplete']) && !empty($res['missing_categories'])) {
+                        $faltan = array_values($res['missing_categories']);
+                    }
                 }
+                $distancia = round($aprobado - $nota_escala, 2);
                 $alumnos_en_riesgo[] = [
                     'alumnoId' => intval($alumno['id']),
                     'nombre' => $alumno['nombre'],
@@ -282,7 +295,14 @@ function cpp_ajax_get_resumen_data() {
                     'nota' => $nota_escala,
                     'base' => $base,
                     'aprobado' => $aprobado,
-                    'distancia' => round($aprobado - $nota_escala, 2),
+                    'distancia' => $distancia,
+                    // "A punto de aprobar": le falta como mucho medio punto sobre 10.
+                    'cerca' => $base > 0 && ($distancia / $base) * 10 <= 0.5,
+                    'evaluacion' => $etiqueta_eval,
+                    // Ponderada con criterios aún sin ninguna nota: la nota puede estar
+                    // baja solo porque falta calificar algo (en el cuaderno sale con ⚠️).
+                    'incompleta' => !empty($faltan),
+                    'faltan' => $faltan,
                     'detalle' => $detalle,
                 ];
             }

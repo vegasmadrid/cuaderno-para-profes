@@ -27,8 +27,10 @@ function cpp_calc_cache_get($key, $callback) {
 
 /**
  * Devuelve los IDs (de entre los indicados) de las evaluaciones de una clase que
- * tienen al menos una calificación registrada. Las evaluaciones sin ninguna nota
+ * tienen al menos una calificación NUMÉRICA registrada. Las evaluaciones sin ninguna nota
  * (p. ej. la 3ª evaluación al inicio de curso) NO deben contar como un 0 en la media.
+ * Los símbolos sin número (❌, ✅, NP...) no cuentan: una evaluación que solo tiene
+ * faltas o "entregado" marcados todavía no se ha empezado a calificar.
  */
 function cpp_get_evaluaciones_con_notas($clase_id, $evaluaciones_ids) {
     global $wpdb;
@@ -45,7 +47,7 @@ function cpp_get_evaluaciones_con_notas($clase_id, $evaluaciones_ids) {
             "SELECT DISTINCT act.evaluacion_id FROM $tabla_actividades act
              INNER JOIN $tabla_calificaciones ca ON ca.actividad_id = act.id
              WHERE act.clase_id = %d AND act.evaluacion_id IN ($placeholders)
-               AND ca.nota IS NOT NULL AND ca.nota <> ''",
+               AND ca.nota IS NOT NULL AND ca.nota REGEXP '[0-9]'",
             array_merge([intval($clase_id)], $evaluaciones_ids)
         );
         $con_notas = array_map('intval', (array) $wpdb->get_col($sql));
@@ -138,6 +140,10 @@ function cpp_calcular_nota_final_alumno($alumno_id, $clase_id, $user_id, $evalua
         $notas_por_criterio_alumno = [];
         $nota_final_alumno_0_100 = 0.0;
         $criterios_con_nota = [];
+        // Solo hay nota si alguna actividad CON criterio de esta evaluación está calificada.
+        // Las notas puestas en actividades sin criterio no cuentan en la ponderada, así que
+        // un alumno que solo tiene esas no debe aparecer como suspenso con un 0.
+        $has_grades_en_criterios = false;
 
         foreach ($actividades_raw as $actividad) {
             // Priorizar criterio_id sobre categoria_id
@@ -147,6 +153,10 @@ function cpp_calcular_nota_final_alumno($alumno_id, $clase_id, $user_id, $evalua
             
             $has_grade = isset($calificaciones_alumno[$actividad['id']]);
             $nota_obtenida = $has_grade ? cpp_extraer_numero_de_calificacion($calificaciones_alumno[$actividad['id']]) : null;
+
+            if ($nota_obtenida !== null) {
+                $has_grades_en_criterios = true;
+            }
 
             if ($nota_obtenida === null && $empty_grades_policy === 'zero') {
                 $nota_obtenida = 0.0;
@@ -212,7 +222,7 @@ function cpp_calcular_nota_final_alumno($alumno_id, $clase_id, $user_id, $evalua
         return [
             'nota' => $nota_final_0_100_redondeada,
             'raw_nota_0_100' => $nota_final_alumno_0_100,
-            'has_grades' => $has_grades,
+            'has_grades' => $has_grades && $has_grades_en_criterios,
             'is_incomplete' => $is_incomplete,
             'used_categories' => $used_categories_names,
             'missing_categories' => $missing_categories_names,
@@ -284,22 +294,35 @@ function cpp_calcular_nota_media_final_alumno($alumno_id, $clase_id, $user_id) {
         return $vacio;
     }
 
+    $empty_grades_policy = isset($eval_config['empty_grades']) ? $eval_config['empty_grades'] : 'ignore';
+
     $suma_notas_evaluaciones = 0.0;
-    $numero_evaluaciones = count($evaluaciones_ids);
+    $numero_evaluaciones = 0;
     $alumno_has_grades = false;
     $evaluaciones_detalle = [];
 
     // 2. Iterar sobre cada ID de evaluación y calcular la nota final del alumno
     foreach ($evaluaciones_ids as $evaluacion_id) {
         $resultado_nota = cpp_calcular_nota_final_alumno($alumno_id, $clase_id, $user_id, $evaluacion_id);
-        if (!empty($resultado_nota['has_grades'])) {
+        $tiene_notas = !empty($resultado_nota['has_grades']);
+        if ($tiene_notas) {
             $alumno_has_grades = true;
         }
+        // Si el alumno no tiene ninguna nota en esta evaluación (p. ej. aún no se le ha
+        // corregido o se incorporó tarde), con la política "ignorar vacías" la evaluación
+        // no cuenta para él: no se le pone un 0 que le hunda la media. Con la política
+        // "vacías = 0" sí cuenta, como decide el profesor.
+        $cuenta = $tiene_notas || $empty_grades_policy === 'zero';
         $evaluaciones_detalle[] = [
             'evaluacion_id' => intval($evaluacion_id),
             'nota_0_100' => $resultado_nota['nota'],
-            'has_grades' => !empty($resultado_nota['has_grades']),
+            'has_grades' => $tiene_notas,
+            'cuenta' => $cuenta,
         ];
+        if (!$cuenta) {
+            continue;
+        }
+        $numero_evaluaciones++;
         if ($calc_base === 'rounded') {
             // Promediar usando las notas redondeadas de cada evaluación
             $suma_notas_evaluaciones += $resultado_nota['nota'];

@@ -169,7 +169,20 @@ try {
     $r = cpp_calcular_nota_media_final_alumno($a1, $clase, $user_id);
     cpp_t_equals(80.0, $r['nota'], 'Con nota en la 3ª evaluación: (70+80+90)/3 = 80');
     $r = cpp_calcular_nota_media_final_alumno($a2, $clase, $user_id);
-    cpp_t_equals(25.0, $r['nota'], 'Beto: (35+40+0)/3 = 25, la 3ª ya cuenta para toda la clase');
+    cpp_t_equals(37.5, $r['nota'], 'Beto (aún sin notas en la 3ª): (35+40)/2 = 37,5, no se le pone un 0 en la 3ª');
+    $config_tmp = get_user_meta($user_id, 'cpp_eval_config', true);
+    update_user_meta($user_id, 'cpp_eval_config', array_merge($config_tmp, ['empty_grades' => 'zero']));
+    $r = cpp_calcular_nota_media_final_alumno($a2, $clase, $user_id);
+    cpp_t_equals(25.0, $r['nota'], 'Con "vacías = 0" sí cuenta la 3ª: (35+40+0)/3 = 25');
+    update_user_meta($user_id, 'cpp_eval_config', $config_tmp);
+    $wpdb->delete($wpdb->prefix . 'cpp_calificaciones_alumnos', ['actividad_id' => $act4]);
+
+    // Una evaluación que solo tiene símbolos (❌, ✅...) aún no se está calificando
+    cpp_t_nota($a1, $act4, '❌', $user_id);
+    cpp_t_nota($a2, $act4, '✅', $user_id);
+    cpp_t_equals([$ev1, $ev2], cpp_get_evaluaciones_con_notas($clase, [$ev1, $ev2, $ev3]), 'Una evaluación con solo símbolos no cuenta como "con notas"');
+    $r = cpp_calcular_nota_media_final_alumno($a1, $clase, $user_id);
+    cpp_t_equals(75.0, $r['nota'], 'Ana sigue con 75: los ❌ de la 3ª no meten un 0 en la media');
     $wpdb->delete($wpdb->prefix . 'cpp_calificaciones_alumnos', ['actividad_id' => $act4]);
 
     // -----------------------------------------------------------------------
@@ -202,6 +215,23 @@ try {
         $r = cpp_calcular_nota_final_alumno($a1, $clase, $user_id, $evp);
         cpp_t_equals(70.0, $r['nota'], '5×60% + 10×40% = 7 → 70/100');
         cpp_t_equals(2, count($r['criterios_detalle']), 'Se devuelve el detalle por criterio');
+
+        // Nota solo en una actividad SIN criterio: no hay nota ponderada, no es un suspenso
+        $p3 = cpp_t_crear_actividad($clase, $evp, $user_id, 'Sin criterio P');
+        cpp_t_nota($a2, $p3, '9', $user_id);
+        $r = cpp_calcular_nota_final_alumno($a2, $clase, $user_id, $evp);
+        cpp_t_assert(empty($r['has_grades']), 'Con nota solo en una actividad sin criterio, el alumno queda "sin notas" (no un 0)');
+
+        // Falta un criterio: la nota sale marcada como incompleta
+        cpp_t_nota($a3, $p1, '5', $user_id);   // 5×60% = 3 → suspensa, y falta Trabajos
+        $r = cpp_calcular_nota_final_alumno($a3, $clase, $user_id, $evp);
+        cpp_t_assert(!empty($r['is_incomplete']) && in_array('Trabajos test', $r['missing_categories'], true), 'Sin notas en Trabajos, la nota se marca incompleta');
+        $res = cpp_t_resumen(['clase_id' => (string) $clase, 'evaluacion' => 'id-' . $evp]);
+        $riesgo_carla = null;
+        foreach ((array) ($res ? $res['riesgo'] : []) as $rr) { if (intval($rr['alumnoId']) === intval($a3)) { $riesgo_carla = $rr; } }
+        cpp_t_assert($riesgo_carla && $riesgo_carla['incompleta'] && in_array('Trabajos test', $riesgo_carla['faltan'], true), 'El Resumen avisa de que la nota de Carla está incompleta');
+        $wpdb->delete($wpdb->prefix . 'cpp_calificaciones_alumnos', ['alumno_id' => $a3]);
+        $wpdb->delete($wpdb->prefix . 'cpp_calificaciones_alumnos', ['actividad_id' => $p3]);
     } else {
         echo "  (omitido: no se pudieron crear criterios globales en esta base de datos)\n";
     }

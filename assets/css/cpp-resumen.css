@@ -157,6 +157,13 @@ html body .cpp-resumen-table .cpp-resumen-pendientes-btn:hover { background: #fa
 .cpp-resumen-alumno-detalle { display: flex; flex-wrap: wrap; gap: 4px; padding: 2px 6px 4px; }
 .cpp-resumen-chip { font-size: 12px; padding: 1px 8px; border-radius: 10px; background: var(--cpp-res-soft); color: var(--cpp-res-muted); }
 .cpp-resumen-chip.is-suspenso { background: #fdecea; color: var(--cpp-res-danger); font-weight: 500; }
+.cpp-resumen-chip.is-muted { font-style: italic; }
+.cpp-resumen-alumno-nombre { flex: 1; }
+.cpp-resumen-badge { font-size: 11px; padding: 1px 7px; border-radius: 10px; white-space: nowrap; align-self: center; }
+.cpp-resumen-badge.is-cerca { background: #fff4e0; color: #a65c00; }
+.cpp-resumen-badge.is-incompleta { background: #fff8d6; color: #7a5d00; }
+.cpp-resumen-riesgo-grupo h4 { flex-wrap: wrap; }
+.cpp-resumen-riesgo-grupo h4 .cpp-resumen-clase-eval { display: inline; margin: 0 0 0 6px; }
 .cpp-resumen-ok { display: flex; align-items: center; gap: 8px; color: var(--cpp-res-ok); font-weight: 500; padding: 8px 0; }
 
 /* --- Distribución --- */
