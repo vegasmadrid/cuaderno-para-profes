@@ -275,6 +275,18 @@ try {
     cpp_t_equals('1ª Evaluación', $res ? $res['clases'][0]['evaluacion'] : null, 'Se usa la 1ª Evaluación (actividades más recientes), no la inicial');
     cpp_t_equals(0, $res ? count($res['riesgo']) : -1, 'Lucía (6 en la 1ª) no aparece en refuerzo');
 
+    // Con todas las clases, el desplegable agrupa por nombre, no por posición
+    $res = cpp_t_resumen(['clase_id' => 'all', 'evaluacion' => 'actual']);
+    $labels = $res ? wp_list_pluck($res['filtros']['evaluaciones'], 'label') : [];
+    $tiene_inicial = (bool) preg_grep('/^Evaluación inicial/', $labels);
+    cpp_t_assert($tiene_inicial && !in_array('1ª evaluación', $labels, true), 'El desplegable muestra "Evaluación inicial" con su nombre, no como "1ª evaluación"');
+    $opt_ini = null;
+    foreach ($res['filtros']['evaluaciones'] as $o) { if (strpos($o['label'], 'Evaluación inicial') === 0) { $opt_ini = $o['value']; } }
+    $res = cpp_t_resumen(['clase_id' => 'all', 'evaluacion' => $opt_ini]);
+    $fila_ci = null;
+    foreach ((array) ($res ? $res['clases'] : []) as $f) { if (intval($f['id']) === $ci) { $fila_ci = $f; } }
+    cpp_t_equals('Evaluación inicial', $fila_ci ? $fila_ci['evaluacion'] : null, 'Al elegir "Evaluación inicial" se usa esa evaluación en la clase');
+
     // -----------------------------------------------------------------------
     cpp_t_section('7. Notas pendientes (huecos)');
     $cp = cpp_t_crear_clase($user_id, 'Test Pendientes');

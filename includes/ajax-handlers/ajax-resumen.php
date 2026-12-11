@@ -33,6 +33,13 @@ function cpp_resumen_tramo($nota_escala, $base, $aprobado) {
     return 'suficiente';
 }
 
+/** Clave para agrupar evaluaciones por nombre entre clases ("1ª  evaluación" = "1ª Evaluación"). */
+function cpp_resumen_clave_nombre($nombre) {
+    $n = trim(preg_replace('/\s+/u', ' ', (string) $nombre));
+    $n = function_exists('mb_strtolower') ? mb_strtolower($n, 'UTF-8') : strtolower($n);
+    return md5($n);
+}
+
 /** Devuelve las evaluaciones "reales" de una clase (sin la antigua evaluación llamada "Evaluación Final"). */
 function cpp_resumen_evaluaciones_clase($clase_id, $user_id) {
     $evaluaciones = cpp_obtener_evaluaciones_por_clase($clase_id, $user_id);
@@ -169,15 +176,28 @@ function cpp_ajax_get_resumen_data() {
             $opciones_evaluacion[] = ['value' => 'id-' . $ev['id'], 'label' => $ev['nombre_evaluacion']];
         }
     } else {
-        $max = 0;
-        foreach ($evaluaciones_por_clase as $evs) { $max = max($max, count($evs)); }
-        for ($i = 0; $i < $max; $i++) {
-            $nombres = [];
-            foreach ($evaluaciones_por_clase as $evs) {
-                if (isset($evs[$i])) { $nombres[$evs[$i]['nombre_evaluacion']] = true; }
+        // Con todas las clases, las evaluaciones se agrupan por NOMBRE (no por su posición en
+        // la lista): "Evaluación inicial" y "1ª Evaluación" son opciones distintas aunque en
+        // unas clases la inicial vaya la primera y en otras no.
+        $grupos_nombre = [];
+        foreach ($evaluaciones_por_clase as $evs) {
+            foreach ($evs as $pos => $ev) {
+                $clave = cpp_resumen_clave_nombre($ev['nombre_evaluacion']);
+                if (!isset($grupos_nombre[$clave])) {
+                    $grupos_nombre[$clave] = ['label' => $ev['nombre_evaluacion'], 'pos' => $pos, 'n' => 0];
+                }
+                $grupos_nombre[$clave]['pos'] = min($grupos_nombre[$clave]['pos'], $pos);
+                $grupos_nombre[$clave]['n']++;
             }
-            $label = count($nombres) === 1 ? array_keys($nombres)[0] : ($i + 1) . 'ª evaluación';
-            $opciones_evaluacion[] = ['value' => 'pos-' . ($i + 1), 'label' => $label];
+        }
+        uasort($grupos_nombre, function ($a, $b) { return $a['pos'] <=> $b['pos']; });
+        $total_clases = count($evaluaciones_por_clase);
+        foreach ($grupos_nombre as $clave => $g) {
+            $label = $g['label'];
+            if ($g['n'] < $total_clases) {
+                $label .= ' (' . $g['n'] . ' de ' . $total_clases . ' clases)';
+            }
+            $opciones_evaluacion[] = ['value' => 'nombre-' . $clave, 'label' => $label];
         }
     }
     $valores_validos = wp_list_pluck($opciones_evaluacion, 'value');
@@ -224,14 +244,17 @@ function cpp_ajax_get_resumen_data() {
         } elseif (strpos($filtro_eval, 'id-') === 0) {
             $id = intval(substr($filtro_eval, 3));
             if (isset($nombres_eval[$id])) { $evaluacion_objetivo = $id; $modo = 'evaluacion'; }
-        } elseif (strpos($filtro_eval, 'pos-') === 0) {
-            $pos = intval(substr($filtro_eval, 4)) - 1;
-            if (isset($evaluaciones[$pos])) {
-                $evaluacion_objetivo = intval($evaluaciones[$pos]['id']);
-                $modo = 'evaluacion';
-            } else {
-                $modo = 'ninguna';
-                $aviso = 'Esta clase no tiene esa evaluación.';
+        } elseif (strpos($filtro_eval, 'nombre-') === 0) {
+            $clave_buscada = substr($filtro_eval, 7);
+            $modo = 'ninguna';
+            $aviso = 'Esta clase no tiene esa evaluación.';
+            foreach ($evaluaciones as $ev) {
+                if (cpp_resumen_clave_nombre($ev['nombre_evaluacion']) === $clave_buscada) {
+                    $evaluacion_objetivo = intval($ev['id']);
+                    $modo = 'evaluacion';
+                    $aviso = '';
+                    break;
+                }
             }
         }
 
