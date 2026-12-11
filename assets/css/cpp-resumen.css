@@ -199,3 +199,8 @@ html body .cpp-resumen-table .cpp-resumen-pendientes-btn:hover { background: #fa
     .cpp-resumen-table-clases td::before { content: attr(data-label); color: var(--cpp-res-muted); font-weight: 400; text-align: left; }
     .cpp-resumen-table-clases td .cpp-resumen-bar { display: none; }
 }
+
+/* --- Evaluación usada en cada clase --- */
+.cpp-resumen-evals-usadas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 0 16px; padding: 8px 12px; border-radius: 8px; background: #f1f6fe; font-size: 13px; color: #33415c; }
+.cpp-resumen-evals-usadas .dashicons { font-size: 18px; width: 18px; height: 18px; color: #2962FF; }
+.cpp-resumen-eval-usada { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }

@@ -259,6 +259,23 @@ try {
     cpp_t_assert(is_array($res) && $res['filtros']['evaluacion'] === 'actual', 'Filtro "Evaluación en curso" disponible para todas las clases');
 
     // -----------------------------------------------------------------------
+    cpp_t_section('6b. "Evaluación en curso" no depende del orden de la lista');
+    $ci = cpp_t_crear_clase($user_id, 'Test En Curso');
+    $ev_1 = cpp_t_crear_eval($ci, $user_id, '1ª Evaluación');
+    $ev_ini = cpp_t_crear_eval($ci, $user_id, 'Evaluación inicial');   // creada después: va detrás en la lista
+    $al = cpp_crear_alumno($user_id, ['nombre' => 'Lucía', 'apellidos' => 'Prueba'], [$ci]);
+    $act_ini = cpp_t_crear_actividad($ci, $ev_ini, $user_id, 'Prueba inicial');
+    $act_1 = cpp_t_crear_actividad($ci, $ev_1, $user_id, 'Examen noviembre');
+    $hoy_t = cpp_pendientes_hoy();
+    $wpdb->update($wpdb->prefix . 'cpp_actividades_evaluables', ['fecha_actividad' => date('Y-m-d', strtotime($hoy_t . ' -80 days'))], ['id' => $act_ini]);
+    $wpdb->update($wpdb->prefix . 'cpp_actividades_evaluables', ['fecha_actividad' => date('Y-m-d', strtotime($hoy_t . ' -10 days'))], ['id' => $act_1]);
+    cpp_t_nota($al, $act_ini, '4', $user_id);
+    cpp_t_nota($al, $act_1, '6', $user_id);
+    $res = cpp_t_resumen(['clase_id' => (string) $ci, 'evaluacion' => 'actual']);
+    cpp_t_equals('1ª Evaluación', $res ? $res['clases'][0]['evaluacion'] : null, 'Se usa la 1ª Evaluación (actividades más recientes), no la inicial');
+    cpp_t_equals(0, $res ? count($res['riesgo']) : -1, 'Lucía (6 en la 1ª) no aparece en refuerzo');
+
+    // -----------------------------------------------------------------------
     cpp_t_section('7. Notas pendientes (huecos)');
     $cp = cpp_t_crear_clase($user_id, 'Test Pendientes');
     $evp1 = cpp_t_crear_eval($cp, $user_id, 'P1');

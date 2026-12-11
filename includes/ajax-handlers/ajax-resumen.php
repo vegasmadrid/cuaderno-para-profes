@@ -59,6 +59,71 @@ function cpp_resumen_contar_actividades_evaluadas($clase_id, $evaluaciones_ids) 
     return intval($wpdb->get_var($sql));
 }
 
+/**
+ * Elige la "evaluación en curso" de una clase entre las que ya tienen notas numéricas.
+ *
+ * No vale "la última de la lista": una evaluación como "Evaluación inicial" puede estar
+ * ordenada después de la 1ª Evaluación y el Resumen acababa mostrando sus notas. Se elige
+ * la evaluación cuyas actividades calificadas son más recientes (por la fecha de la
+ * actividad, sin contar fechas futuras) y, a igualdad, la que se ha calificado más
+ * recientemente.
+ */
+function cpp_resumen_evaluacion_en_curso($clase_id, $user_id, $con_notas_ids) {
+    global $wpdb;
+    $con_notas_ids = array_values(array_map('intval', (array) $con_notas_ids));
+    if (count($con_notas_ids) <= 1) {
+        return empty($con_notas_ids) ? null : $con_notas_ids[0];
+    }
+    $placeholders = implode(',', array_fill(0, count($con_notas_ids), '%d'));
+    $filas = $wpdb->get_results($wpdb->prepare(
+        "SELECT act.evaluacion_id, act.id AS actividad_id, MAX(ca.fecha_calificacion) AS ultima_calificacion
+         FROM {$wpdb->prefix}cpp_actividades_evaluables act
+         INNER JOIN {$wpdb->prefix}cpp_calificaciones_alumnos ca ON ca.actividad_id = act.id
+         WHERE act.clase_id = %d AND act.evaluacion_id IN ($placeholders)
+           AND ca.nota IS NOT NULL AND ca.nota REGEXP '[0-9]'
+         GROUP BY act.evaluacion_id, act.id",
+        array_merge([intval($clase_id)], $con_notas_ids)
+    ), ARRAY_A);
+
+    $hoy = function_exists('cpp_pendientes_hoy') ? cpp_pendientes_hoy() : current_time('Y-m-d');
+    $puntos = [];
+    foreach ($con_notas_ids as $ev_id) {
+        $puntos[$ev_id] = ['fecha' => '', 'calificacion' => ''];
+    }
+    $por_eval = [];
+    foreach ((array) $filas as $f) {
+        $ev_id = intval($f['evaluacion_id']);
+        $por_eval[$ev_id][intval($f['actividad_id'])] = (string) $f['ultima_calificacion'];
+    }
+    foreach ($por_eval as $ev_id => $actividades_calificadas) {
+        // Fechas reales de las actividades (las programadas toman la fecha de su sesión)
+        $actividades = cpp_calc_cache_get('actividades_' . $clase_id . '_' . $ev_id, function () use ($clase_id, $user_id, $ev_id) {
+            return cpp_obtener_actividades_por_clase($clase_id, $user_id, $ev_id);
+        });
+        foreach ((array) $actividades as $act) {
+            $act_id = intval($act['id']);
+            if (!isset($actividades_calificadas[$act_id])) { continue; }
+            $fecha = !empty($act['fecha_actividad']) ? substr($act['fecha_actividad'], 0, 10) : '';
+            if ($fecha !== '' && $fecha <= $hoy && $fecha > $puntos[$ev_id]['fecha']) {
+                $puntos[$ev_id]['fecha'] = $fecha;
+            }
+            if ($actividades_calificadas[$act_id] > $puntos[$ev_id]['calificacion']) {
+                $puntos[$ev_id]['calificacion'] = $actividades_calificadas[$act_id];
+            }
+        }
+    }
+
+    $elegida = $con_notas_ids[0];
+    foreach ($con_notas_ids as $ev_id) {
+        $a = $puntos[$ev_id];
+        $b = $puntos[$elegida];
+        if ([$a['fecha'], $a['calificacion']] > [$b['fecha'], $b['calificacion']]) {
+            $elegida = $ev_id;
+        }
+    }
+    return $elegida;
+}
+
 function cpp_ajax_get_resumen_data() {
     check_ajax_referer('cpp_frontend_nonce', 'nonce');
     if (!is_user_logged_in()) {
@@ -150,7 +215,7 @@ function cpp_ajax_get_resumen_data() {
         } elseif ($filtro_eval === 'actual') {
             $con_notas = cpp_get_evaluaciones_con_notas($clase_id, array_keys($nombres_eval));
             if (!empty($con_notas)) {
-                $evaluacion_objetivo = end($con_notas);
+                $evaluacion_objetivo = cpp_resumen_evaluacion_en_curso($clase_id, $user_id, $con_notas);
                 $modo = 'evaluacion';
             } else {
                 $modo = 'ninguna';

@@ -171,6 +171,7 @@ class CppResumenApp {
         this.container.innerHTML = `
             <div class="cpp-resumen-container">
                 ${this.renderFiltros(filtros)}
+                ${this.renderEvaluacionesUsadas(filtros, clases)}
                 ${this.renderKpis(kpis)}
                 ${hayNotas ? '' : `
                     <div class="cpp-resumen-empty cpp-resumen-empty-inline">
@@ -205,7 +206,7 @@ class CppResumenApp {
                 <details class="cpp-resumen-info">
                     <summary><span class="dashicons dashicons-editor-help" aria-hidden="true"></span> ¿Cómo se calcula este resumen?</summary>
                     <ul>
-                        <li><strong>Evaluación en curso:</strong> en cada clase, la última evaluación que ya tiene notas.</li>
+                        <li><strong>Evaluación en curso:</strong> en cada clase, la evaluación con notas cuyas actividades calificadas son más recientes (por su fecha). Junto al nombre de cada clase verás qué evaluación se está usando; si quieres otra, elígela en el filtro «Evaluación».</li>
                         <li><strong>Nota final:</strong> media de las evaluaciones elegidas para la nota final de la clase, igual que la columna «Nota final» del cuaderno. Las evaluaciones que todavía no tienen ninguna nota numérica no cuentan (los símbolos como ❌ o ✅ no son notas), y si un alumno no tiene notas en una evaluación, esa evaluación no le cuenta a él salvo que en Ajustes hayas elegido «notas vacías = 0».</li>
                         <li><strong>Alumnos que necesitan refuerzo:</strong> los que están por debajo del aprobado en lo que estás viendo. «A punto» = les falta medio punto o menos (sobre 10). «⚠️ Incompleta» = en una evaluación ponderada hay criterios sin ninguna nota, así que su nota puede subir al calificarlos.</li>
                         <li>Las notas se muestran en la escala de cada clase (por ejemplo, sobre 10). Si comparas clases con escalas distintas, la media global se da sobre 10.</li>
@@ -240,6 +241,16 @@ class CppResumenApp {
                     <select id="cpp-resumen-filtro-evaluacion">${optEval}</select>
                 </label>
             </div>`;
+    }
+
+    /** Deja claro qué evaluación se está usando en cada clase (para comparar con el cuaderno). */
+    renderEvaluacionesUsadas(filtros, clases) {
+        if (filtros.evaluacion !== 'actual') return '';
+        const items = clases
+            .filter(c => c.evaluacion)
+            .map(c => `<span class="cpp-resumen-eval-usada"><span class="cpp-resumen-clase-dot" style="background:${this.esc(c.color)}" aria-hidden="true"></span><strong>${this.esc(c.nombre)}:</strong> ${this.esc(c.evaluacion)}</span>`);
+        if (!items.length) return '';
+        return `<p class="cpp-resumen-evals-usadas"><span class="dashicons dashicons-info-outline" aria-hidden="true"></span> Mostrando ${items.join(' ')}</p>`;
     }
 
     renderKpis(k) {
